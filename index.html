@@ -479,6 +479,9 @@ form{display:grid;gap:26px;align-content:start}
 .av-rel summary{display:inline-flex!important;align-items:center;list-style:none;cursor:pointer;width:max-content;margin-top:8px}
 .av-rel summary::-webkit-details-marker{display:none}
 .av-imp{border-left:3px solid var(--lake);padding-left:12px}
+/* Admin : équipement */
+.eq-q{margin:18px 0 6px;font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#eq-adm .av-bar{grid-template-columns:minmax(0,1fr) 110px 64px}
 /* Partenaire */
 .partner{padding-block:clamp(56px,7vw,96px);border-top:1px solid var(--line)}
 .partner .wrap{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
@@ -1459,7 +1462,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 
 <div class="admin" id="admin" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title"><div class="wrap">
   <div class="admin-head"><div><h2 id="admin-title">Administration</h2><p class="adm-ver" id="adm-ver" aria-live="polite"></p></div><div style="display:flex;gap:8px"><button class="pill line small" id="logout" type="button" hidden>Se déconnecter</button><button class="pill line small" id="close-admin" type="button">Fermer</button></div>
-    <nav class="adm-nav" id="adm-nav" aria-label="Rubriques de l'administration"><button type="button" data-go="sec-visites">Visites</button><button type="button" data-go="sec-agenda">Agenda</button><button type="button" data-go="sec-cr">Comptes rendus</button><button type="button" data-go="sec-contact">Reçus<b class="nav-n" id="ct-n" hidden></b></button><button type="button" data-go="sec-avis">Avis<b class="nav-n" id="av-n" hidden></b></button><button type="button" data-go="sec-msg">Messages</button><button type="button" data-go="sec-membres">Membres</button><button type="button" data-go="sec-textes">Textes</button><button type="button" data-go="sec-photos">Photos</button><button type="button" data-go="sec-apero-ph">Photos apéro</button><button type="button" data-go="sec-lacs">Lacs</button><button type="button" data-go="sec-admins">Administrateurs</button><a class="go-spots" href="spots-pumpfoil.html">Annuaire des spots ↗</a><button type="button" data-go="sec-seo">Référencement</button><button type="button" class="all" id="adm-all">Tout déplier</button></nav></div>
+    <nav class="adm-nav" id="adm-nav" aria-label="Rubriques de l'administration"><button type="button" data-go="sec-visites">Visites</button><button type="button" data-go="sec-agenda">Agenda</button><button type="button" data-go="sec-cr">Comptes rendus</button><button type="button" data-go="sec-contact">Reçus<b class="nav-n" id="ct-n" hidden></b></button><button type="button" data-go="sec-avis">Avis<b class="nav-n" id="av-n" hidden></b></button><button type="button" data-go="sec-eq">Équipement<b class="nav-n" id="eq-n" hidden></b></button><button type="button" data-go="sec-msg">Messages</button><button type="button" data-go="sec-membres">Membres</button><button type="button" data-go="sec-textes">Textes</button><button type="button" data-go="sec-photos">Photos</button><button type="button" data-go="sec-apero-ph">Photos apéro</button><button type="button" data-go="sec-lacs">Lacs</button><button type="button" data-go="sec-admins">Administrateurs</button><a class="go-spots" href="spots-pumpfoil.html">Annuaire des spots ↗</a><button type="button" data-go="sec-seo">Référencement</button><button type="button" class="all" id="adm-all">Tout déplier</button></nav></div>
   <button class="pill ink small adm-top" id="adm-top" type="button">↑ Menu</button>
   <div class="gate" id="gate">
     <p class="msg" id="gate-msg">Vérification de l'accès…</p>
@@ -1550,6 +1553,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <h3>Avis des membres</h3>
       <p class="adm-intro">Réponses au questionnaire « Donner mon avis ». Rien n'est publié sans votre clic sur « Publier » (et seulement si la personne l'a accepté). Les remarques « à améliorer » restent privées. Les moyennes affichées sur le site portent sur tous les avis reçus.</p>
       <div id="av-adm"><p class="msg">Chargement…</p></div>
+    </section>
+    <section class="adm-sec" id="sec-eq">
+      <h3>Équipement des riders</h3>
+      <p class="adm-intro">Réponses au formulaire privé alpinelakeriders.com/equipement (téléphone, montre, pratique). Visibles ici seulement, jamais sur le site. Le lien n'apparaît nulle part sur le site et la page n'est pas référencée par Google.</p>
+      <div id="eq-adm"><p class="msg">Chargement…</p></div>
     </section>
     <section class="adm-sec" id="sec-msg">
       <h3>Messages et consignes</h3>
@@ -2239,7 +2247,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.46';
+  const SITE_VERSION='1.47';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -2258,7 +2266,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     $('gate').hidden=true;$('admin-body').hidden=false;$('logout').hidden=false;
     document.querySelectorAll('[data-admin-only]').forEach(e=>e.hidden=false);
     try{localStorage.setItem('alr-admin','1')}catch(e){}
-    fillTextForm();renderEditor();renderAnEditor();loadInscriptions();loadContacts();loadAvis();loadAdmins();loadStats();loadLakes();
+    fillTextForm();renderEditor();renderAnEditor();loadInscriptions();loadContacts();loadAvis();loadEquipement();loadAdmins();loadStats();loadLakes();
     try{assets=window.claude&&await window.claude.use('assets')}catch(e){}
     renderPhEditor();phCleanDupes();
   });
@@ -2382,6 +2390,68 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       if(!a.texte)body.append(avRelance(a));
       el.append(sm,body);
       el.addEventListener('toggle',()=>{if(el.open&&!a.lu){a.lu=true;el.classList.remove('new');db.doc('avis/'+a.id).update({lu:true}).catch(()=>{});const k=+$('av-n').textContent-1;$('av-n').textContent=k;$('av-n').hidden=k<1}});
+      wrap.append(el)})}
+  // Formulaire « Ton équipement de rider » (admin seulement : la collection n'est pas lisible par le public)
+  const EQ_TEL={iphone:'iPhone',android:'Android',autre:'Autre'};
+  const EQ_MONTRE={apple:'Apple Watch',garmin:'Garmin',coros:'Coros',suunto:'Suunto',polar:'Polar',samsung:'Samsung Galaxy Watch',pixel:'Google Pixel Watch',huawei:'Huawei / Honor',amazfit:'Amazfit / Xiaomi',wahoo:'Wahoo ou autre',aucune:'Pas de montre sur l’eau'};
+  const EQ_APPLE={ultra:'Ultra (1, 2 ou 3)',s9:'Series 9, 10 ou 11',s8:'Series 8 ou plus ancienne',se:'SE',nsp:'Ne sait pas'};
+  const EQ_GARMIN={fenix:'Fenix',epix:'Epix',enduro:'Enduro',forerunner:'Forerunner',instinct:'Instinct',venu:'Venu / Vivoactive',quatix:'Quatix',descent:'Descent',autre:'Autre Garmin'};
+  const EQ_PRAT={regulier:'Oui, régulièrement',parfois:'De temps en temps',pasencore:'Pas encore'};
+  async function loadEquipement(){const box=$('eq-adm');if(!box)return;
+    let list;try{const q=await db.collection('equipement').get();list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
+    catch(e){box.innerHTML='<p class="msg err">Réponses indisponibles.</p>';return}
+    const nu=list.filter(a=>!a.lu).length;$('eq-n').hidden=!nu;$('eq-n').textContent=nu;
+    box.textContent='';
+    // Filtre : tout le monde ou seulement les pratiquants de pumpfoil
+    const fl=document.createElement('div');fl.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px';
+    let only=box.dataset.only==='1';
+    [['0','Toutes les réponses'],['1','Pratiquants seulement']].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='pill small '+((only?'1':'0')===v?'ink':'line');b.textContent=l;
+      b.addEventListener('click',()=>{box.dataset.only=v;loadEquipement()});fl.append(b)});
+    if(!list.length){box.innerHTML='<p class="msg">Aucune réponse pour l’instant. Lien à partager : https://alpinelakeriders.com/equipement</p>';return}
+    const L=only?list.filter(a=>a.pratique==='regulier'||a.pratique==='parfois'):list;
+    const n=L.length,pc=k=>n?Math.round(100*k/n):0;
+    const kpi=document.createElement('div');kpi.className='av-adm-kpi';
+    const montre=L.filter(a=>(a.montres||[]).some(m=>m!=='aucune')).length;
+    [[n,only?'pratiquants':'réponses'],[pc(L.filter(a=>a.tel==='iphone').length)+' %','iPhone'],[pc(L.filter(a=>a.tel==='android').length)+' %','Android'],[pc(montre)+' %','avec une montre'],[L.filter(a=>a.email).length,'e-mails laissés']].forEach(([v,l])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);kpi.append(d)});
+    // Répartition d'une question : barres en % du total (ou du sous-groupe pour Apple / Garmin)
+    const bars=(titre,map,get,base)=>{const c={};let tot=0;L.forEach(a=>{const v=get(a);if(v==null||v==='')return;(Array.isArray(v)?v:[v]).forEach(x=>{c[x]=(c[x]||0)+1});tot++});
+      const den=base==null?n:base;if(!tot)return [];
+      const h=document.createElement('p');h.className='eq-q';h.textContent=titre+(base!=null?' ('+den+')':'');
+      const w=document.createElement('div');w.className='av-bars';
+      Object.keys(map).filter(k=>c[k]).sort((x,y)=>c[y]-c[x]).forEach(k=>{const r=document.createElement('div');r.className='av-bar';
+        const s=document.createElement('span');s.textContent=map[k];const i=document.createElement('i');i.style.setProperty('--w',(den?100*c[k]/den:0)+'%');
+        const em=document.createElement('em');em.textContent=c[k]+' · '+(den?Math.round(100*c[k]/den):0)+' %';r.append(s,i,em);w.append(r)});
+      return [h,w]};
+    const nA=L.filter(a=>(a.montres||[]).includes('apple')).length,nG=L.filter(a=>(a.montres||[]).includes('garmin')).length;
+    const parts=[...bars('Téléphone',EQ_TEL,a=>a.tel),...bars('Montre (plusieurs réponses)',EQ_MONTRE,a=>a.montres),
+      ...bars('Modèle Apple Watch',EQ_APPLE,a=>a.apple,nA),...bars('Gamme Garmin',EQ_GARMIN,a=>a.garmin,nG),...(only?[]:bars('Pratique du pumpfoil',EQ_PRAT,a=>a.pratique))];
+    const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px';
+    const ex=document.createElement('button');ex.type='button';ex.className='pill line small';ex.textContent='Exporter (CSV)';
+    ex.addEventListener('click',()=>{const c=v=>{v=v==null?'':String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+      const rows=[['Date','Téléphone','Montres','Apple Watch','Garmin','Pumpfoil','Commentaire','E-mail','Source']];
+      L.forEach(a=>rows.push([(a.date||'').slice(0,16).replace('T',' '),EQ_TEL[a.tel]||'',(a.montres||[]).map(m=>EQ_MONTRE[m]||m).join(', '),EQ_APPLE[a.apple]||'',EQ_GARMIN[a.garmin]||'',EQ_PRAT[a.pratique]||'',a.commentaire,a.email,a.src]));
+      const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});
+      const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='equipement-riders.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)});
+    const em=L.map(a=>a.email).filter(Boolean);
+    const cp=document.createElement('button');cp.type='button';cp.className='pill line small';cp.textContent='Copier les e-mails ('+em.length+')';cp.disabled=!em.length;
+    cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText([...new Set(em)].join(', '));cp.textContent='E-mails copiés ✓'}catch(e){cp.textContent='Copie impossible'}});
+    bar.append(ex,cp);
+    box.append(fl,kpi,...parts,bar);
+    const wrap=document.createElement('div');wrap.className='ct-adm';box.append(wrap);
+    L.forEach(a=>{const el=document.createElement('details');el.className='ct-it av-it'+(a.lu?'':' new');
+      const sm=document.createElement('summary');const dt=a.date?new Date(a.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+      sm.innerHTML='<b></b><span></span><em></em>';
+      sm.querySelector('b').textContent=(EQ_TEL[a.tel]||'?')+' · '+(a.montres||[]).map(m=>m==='apple'&&a.apple?'Apple Watch '+(EQ_APPLE[a.apple]||''):m==='garmin'&&a.garmin?'Garmin '+(EQ_GARMIN[a.garmin]||''):EQ_MONTRE[m]||m).join(', ');
+      sm.querySelector('span').textContent=(EQ_PRAT[a.pratique]||'')+(a.commentaire?' · '+a.commentaire.slice(0,60):'');sm.querySelector('em').textContent=dt;
+      const body=document.createElement('div');body.className='ct-body';
+      const meta=document.createElement('p');meta.className='msg';meta.textContent=[dt,'Pumpfoil : '+(EQ_PRAT[a.pratique]||'—'),a.email,a.src?'source '+a.src:''].filter(Boolean).join(' · ');body.append(meta);
+      if(a.commentaire){const p=document.createElement('p');p.textContent='« '+a.commentaire+' »';body.append(p)}
+      const bb=document.createElement('div');bb.className='bar';bb.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+      if(a.email){const m=document.createElement('a');m.className='pill line small';m.href='mailto:'+a.email;m.textContent='Écrire';bb.append(m)}
+      const del=document.createElement('button');del.type='button';del.className='pill line small';del.textContent='Supprimer';let armed=false;
+      del.addEventListener('click',async()=>{if(!armed){armed=true;del.textContent='Confirmer';setTimeout(()=>{armed=false;del.textContent='Supprimer'},4000);return}try{await db.doc('equipement/'+a.id).delete();await loadEquipement()}catch(e){}});
+      bb.append(del);body.append(bb);el.append(sm,body);
+      el.addEventListener('toggle',()=>{if(el.open&&!a.lu){a.lu=true;el.classList.remove('new');db.doc('equipement/'+a.id).update({lu:true}).catch(()=>{});const k=+$('eq-n').textContent-1;$('eq-n').textContent=k;$('eq-n').hidden=k<1}});
       wrap.append(el)})}
   async function loadContacts(){const box=$('ct-adm');
     try{const q=await db.collection('contacts').get();const list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
