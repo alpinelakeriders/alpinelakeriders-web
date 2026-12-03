@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ton équipement de rider · Alpine Lake Riders</title>
-<meta name="description" content="30 secondes pour nous dire quel téléphone et quelle montre tu utilises pour rider.">
-<!-- Page privée : accessible par lien direct, jamais référencée (hors sitemap) -->
-<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Alpine Lake Riders et Alpinefoil préparent un nouveau produit pour le pumpfoil : dis-nous en 30 secondes quel téléphone et quelle montre tu utilises, et deviens bêta-testeur.">
+<link rel="canonical" href="https://alpinelakeriders.com/equipement">
 <meta property="og:title" content="Ton équipement de rider · 30 secondes">
-<meta property="og:description" content="Aide-nous à mieux connaître l'équipement des riders de pumpfoil. Ça prend 30 secondes 🤙">
+<meta property="og:description" content="Aide-nous à mieux connaître l'équipement des riders de pumpfoil, et deviens bêta-testeur. Ça prend 30 secondes 🤙">
 <meta property="og:image" content="https://alpinelakeriders.com/media/partage-v2.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ffffff">
@@ -60,9 +59,13 @@ legend .n{font:500 12px/1 var(--mono);color:var(--muted);margin-right:8px;vertic
 .opts input:focus-visible+span{outline:2px solid var(--lake);outline-offset:2px}
 fieldset.sub{border-color:var(--lake);background:var(--tint)}
 fieldset.bad{border-color:var(--danger)}
-textarea,input[type=email]{display:block;clear:both;width:100%;font:400 16px/1.45 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;-webkit-appearance:none;appearance:none}
+textarea,input[type=email],input[type=text]{display:block;clear:both;width:100%;font:400 16px/1.45 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;-webkit-appearance:none;appearance:none}
 textarea{resize:vertical;min-height:88px}
-textarea:focus,input[type=email]:focus{outline:none;border-color:var(--fg)}
+textarea:focus,input[type=email]:focus,input[type=text]:focus{outline:none;border-color:var(--fg)}
+label.beta{clear:both;display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:16px;cursor:pointer}
+label.beta input{width:20px;height:20px;accent-color:var(--lake);flex:none}
+.pair{display:grid;gap:8px}
+#beta-hint{margin:8px 0 0}
 .piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .send{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:6px}
 button{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 28px;border-radius:999px;border:0;background:var(--fg);color:var(--bg);font:500 16px/1 var(--sans);cursor:pointer}
@@ -92,6 +95,7 @@ footer p{margin:0;font-size:13px;color:var(--muted)}
   <div class="intro">
     <p>Salut les riders 👋 Dans le cadre du développement d'un nouveau produit, on a besoin de mieux connaître votre équipement, pour coller au plus près de la pratique du pumpfoil. Ça prend 30 secondes.</p>
     <p>Ce sont surtout les pratiquants de pumpfoil qui nous intéressent, mais tout le monde peut répondre. Un grand merci pour votre aide 🙏🤙</p>
+    <p><b>On va chercher des bêta-testeurs prochainement</b> : si ça t'intéresse, coche la case en bas du formulaire.</p>
   </div>
 
   <form id="f" novalidate>
@@ -164,10 +168,15 @@ footer p{margin:0;font-size:13px;color:var(--muted)}
       <textarea id="commentaire" maxlength="1500" rows="3" aria-label="Commentaire libre"></textarea>
     </fieldset>
 
-    <fieldset>
-      <legend><span class="n">5</span>Tenu au courant&nbsp;?</legend>
-      <p class="hint">Facultatif : laisse ton e-mail si tu veux être tenu au courant. Il ne sert à rien d'autre.</p>
-      <input type="email" id="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="ton@email.fr" aria-label="E-mail (facultatif)">
+    <fieldset id="q-contact">
+      <legend><span class="n">5</span>Bêta-testeur ou tenu au courant&nbsp;?</legend>
+      <p class="hint">Facultatif. Ces infos ne servent qu'à te recontacter pour ce projet et ne sont jamais publiées.</p>
+      <label class="beta"><input type="checkbox" id="beta"><span>Je veux bien être <b>bêta-testeur</b></span></label>
+      <div class="pair">
+        <input type="text" id="nom" maxlength="80" autocomplete="name" placeholder="Prénom et nom" aria-label="Prénom et nom (facultatif)">
+        <input type="email" id="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="ton@email.fr" aria-label="E-mail">
+      </div>
+      <p class="hint" id="beta-hint" hidden>Pour être bêta-testeur, laisse au moins ton e-mail.</p>
     </fieldset>
 
     <div class="piege" aria-hidden="true"><label>Ne pas remplir <input type="text" id="piege" tabindex="-1" autocomplete="off"></label></div>
@@ -228,6 +237,8 @@ footer p{margin:0;font-size:13px;color:var(--muted)}
     (r.montres || []).forEach(v => tick('montres', v));
     $('commentaire').value = r.commentaire || '';
     $('email').value = r.email || '';
+    $('nom').value = r.nom || '';
+    $('beta').checked = !!r.beta;
     sync();
   }
   let prev = null;
@@ -242,7 +253,8 @@ footer p{margin:0;font-size:13px;color:var(--muted)}
     const r = {
       tel: val('tel'), montres: vals('montres'),
       apple: '', garmin: '', pratique: val('pratique'),
-      commentaire: $('commentaire').value.trim(), email: $('email').value.trim(), src
+      commentaire: $('commentaire').value.trim(), email: $('email').value.trim(),
+      nom: $('nom').value.trim(), beta: $('beta').checked, src
     };
     if (r.montres.includes('apple')) r.apple = val('apple');
     if (r.montres.includes('garmin')) r.garmin = val('garmin');
@@ -258,6 +270,7 @@ footer p{margin:0;font-size:13px;color:var(--muted)}
       $(miss[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
       say('Il manque une réponse (cadre en rouge).', 'err'); return;
     }
+    if (r.beta && !r.email) { $('q-contact').classList.add('bad'); $('beta-hint').hidden = false; $('email').focus(); say('Pour être bêta-testeur, laisse ton e-mail.', 'err'); return; }
     if (r.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) { say('L’e-mail ne semble pas valide (ou laisse-le vide).', 'err'); $('email').focus(); return; }
     const piege = $('piege').value;
     if (piege || Date.now() - t0 < 2500) { say('Merci !', ''); return; }

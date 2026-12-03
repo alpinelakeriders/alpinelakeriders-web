@@ -426,6 +426,11 @@ form{display:grid;gap:26px;align-content:start}
 
 /* Avis des riders */
 #avis{border-top:1px solid var(--line)}
+/* Appel aux bêta-testeurs (questionnaire équipement) */
+.beta{border-top:1px solid var(--line);padding-block:clamp(40px,5vw,72px)}
+.beta .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px 40px;flex-wrap:wrap}
+.beta h2{font-size:clamp(28px,3.6vw,48px);line-height:1;letter-spacing:-.035em;margin-top:12px}
+.beta p{margin-top:12px;color:var(--muted);max-width:52ch;font-size:clamp(16px,1.5vw,19px);line-height:1.45}
 .av-head{display:grid;gap:40px}
 @media (min-width:980px){.av-head{grid-template-columns:1fr 1fr;gap:112px;align-items:end}}
 .av-head h2{font-size:clamp(44px,6.4vw,96px);line-height:.95}
@@ -863,7 +868,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <button class="a2hs-top" type="button" data-a2hs hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M12 8.5v6M9 11.5h6"/></svg></button>
   <a class="pill ink" href="#rejoindre">Adhérer</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-pop" aria-label="Menu"><svg class="b" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="x" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Menu</span></button>
-  <ul class="menu-pop" id="menu-pop" hidden><li><a href="#asso">L'asso</a></li><li><a href="#agenda">Agenda</a></li><li><a href="#debuter">Débuter</a></li><li><a href="apprendre-pumpfoil">Apprendre le pumpfoil</a></li><li><a href="#apero">Apéros Pumpfoil</a></li><li><a href="#spot">Le spot</a></li><li><a href="#lacs">Lacs</a></li><li data-admin-only hidden><a href="spots-pumpfoil.html">Spots</a></li><li><a href="#avis">Avis</a></li><li><a href="#rejoindre">Rejoindre</a></li><li><a href="#contact">Contact</a></li><li class="menu-adm"><a href="#" id="menu-admin" data-noi18n>Administration</a></li></ul>
+  <ul class="menu-pop" id="menu-pop" hidden><li><a href="#asso">L'asso</a></li><li><a href="#agenda">Agenda</a></li><li><a href="#debuter">Débuter</a></li><li><a href="apprendre-pumpfoil">Apprendre le pumpfoil</a></li><li><a href="#apero">Apéros Pumpfoil</a></li><li><a href="#spot">Le spot</a></li><li><a href="#lacs">Lacs</a></li><li data-admin-only hidden><a href="spots-pumpfoil.html">Spots</a></li><li><a href="equipement">Bêta-testeurs</a></li><li><a href="#avis">Avis</a></li><li><a href="#rejoindre">Rejoindre</a></li><li><a href="#contact">Contact</a></li><li class="menu-adm"><a href="#" id="menu-admin" data-noi18n>Administration</a></li></ul>
 <script>
 (function(){var b=document.querySelector('.menu-btn'),m=document.getElementById('menu-pop');if(!b||!m)return;
 function set(o){m.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')}
@@ -1255,6 +1260,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 })();
 </script>
 
+<section class="beta" id="beta"><div class="wrap">
+  <div><span class="label">Nouveau produit · Bêta-testeurs</span><h2>Ton équipement de rider</h2>
+    <p>On prépare un nouveau produit pour le pumpfoil et on cherchera bientôt des bêta-testeurs. Dis-nous en 30 secondes quel téléphone et quelle montre tu utilises, et inscris-toi si tu veux tester en avant-première.</p></div>
+  <a class="pill ink" href="equipement">Répondre en 30 secondes</a>
+</div></section>
+
 <section id="avis"><div class="wrap">
   <div class="av-head">
     <div>
@@ -1556,7 +1567,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     </section>
     <section class="adm-sec" id="sec-eq">
       <h3>Équipement des riders</h3>
-      <p class="adm-intro">Réponses au formulaire privé alpinelakeriders.com/equipement (téléphone, montre, pratique). Visibles ici seulement, jamais sur le site. Le lien n'apparaît nulle part sur le site et la page n'est pas référencée par Google.</p>
+      <p class="adm-intro">Réponses au questionnaire alpinelakeriders.com/equipement (téléphone, montre, pratique, candidats bêta-testeurs). Le questionnaire est public sur le site, mais les réponses (noms, e-mails) ne sont visibles qu'ici.</p>
       <div id="eq-adm"><p class="msg">Chargement…</p></div>
     </section>
     <section class="adm-sec" id="sec-msg">
@@ -2247,7 +2258,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.47';
+  const SITE_VERSION='1.48';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -2404,15 +2415,15 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     box.textContent='';
     // Filtre : tout le monde ou seulement les pratiquants de pumpfoil
     const fl=document.createElement('div');fl.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px';
-    let only=box.dataset.only==='1';
-    [['0','Toutes les réponses'],['1','Pratiquants seulement']].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='pill small '+((only?'1':'0')===v?'ink':'line');b.textContent=l;
+    const only=box.dataset.only||'0';
+    [['0','Toutes les réponses'],['1','Pratiquants seulement'],['2','Bêta-testeurs']].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.className='pill small '+(only===v?'ink':'line');b.textContent=l;
       b.addEventListener('click',()=>{box.dataset.only=v;loadEquipement()});fl.append(b)});
     if(!list.length){box.innerHTML='<p class="msg">Aucune réponse pour l’instant. Lien à partager : https://alpinelakeriders.com/equipement</p>';return}
-    const L=only?list.filter(a=>a.pratique==='regulier'||a.pratique==='parfois'):list;
+    const L=only==='1'?list.filter(a=>a.pratique==='regulier'||a.pratique==='parfois'):only==='2'?list.filter(a=>a.beta):list;
     const n=L.length,pc=k=>n?Math.round(100*k/n):0;
     const kpi=document.createElement('div');kpi.className='av-adm-kpi';
     const montre=L.filter(a=>(a.montres||[]).some(m=>m!=='aucune')).length;
-    [[n,only?'pratiquants':'réponses'],[pc(L.filter(a=>a.tel==='iphone').length)+' %','iPhone'],[pc(L.filter(a=>a.tel==='android').length)+' %','Android'],[pc(montre)+' %','avec une montre'],[L.filter(a=>a.email).length,'e-mails laissés']].forEach(([v,l])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);kpi.append(d)});
+    [[n,only==='1'?'pratiquants':only==='2'?'bêta-testeurs':'réponses'],[list.filter(a=>a.beta).length,'candidats bêta-testeurs'],[pc(L.filter(a=>a.tel==='iphone').length)+' %','iPhone'],[pc(L.filter(a=>a.tel==='android').length)+' %','Android'],[pc(montre)+' %','avec une montre'],[L.filter(a=>a.email).length,'e-mails laissés']].forEach(([v,l])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);kpi.append(d)});
     // Répartition d'une question : barres en % du total (ou du sous-groupe pour Apple / Garmin)
     const bars=(titre,map,get,base)=>{const c={};let tot=0;L.forEach(a=>{const v=get(a);if(v==null||v==='')return;(Array.isArray(v)?v:[v]).forEach(x=>{c[x]=(c[x]||0)+1});tot++});
       const den=base==null?n:base;if(!tot)return [];
@@ -2424,12 +2435,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       return [h,w]};
     const nA=L.filter(a=>(a.montres||[]).includes('apple')).length,nG=L.filter(a=>(a.montres||[]).includes('garmin')).length;
     const parts=[...bars('Téléphone',EQ_TEL,a=>a.tel),...bars('Montre (plusieurs réponses)',EQ_MONTRE,a=>a.montres),
-      ...bars('Modèle Apple Watch',EQ_APPLE,a=>a.apple,nA),...bars('Gamme Garmin',EQ_GARMIN,a=>a.garmin,nG),...(only?[]:bars('Pratique du pumpfoil',EQ_PRAT,a=>a.pratique))];
+      ...bars('Modèle Apple Watch',EQ_APPLE,a=>a.apple,nA),...bars('Gamme Garmin',EQ_GARMIN,a=>a.garmin,nG),...(only==='1'?[]:bars('Pratique du pumpfoil',EQ_PRAT,a=>a.pratique))];
     const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 16px';
     const ex=document.createElement('button');ex.type='button';ex.className='pill line small';ex.textContent='Exporter (CSV)';
     ex.addEventListener('click',()=>{const c=v=>{v=v==null?'':String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-      const rows=[['Date','Téléphone','Montres','Apple Watch','Garmin','Pumpfoil','Commentaire','E-mail','Source']];
-      L.forEach(a=>rows.push([(a.date||'').slice(0,16).replace('T',' '),EQ_TEL[a.tel]||'',(a.montres||[]).map(m=>EQ_MONTRE[m]||m).join(', '),EQ_APPLE[a.apple]||'',EQ_GARMIN[a.garmin]||'',EQ_PRAT[a.pratique]||'',a.commentaire,a.email,a.src]));
+      const rows=[['Date','Prénom et nom','E-mail','Bêta-testeur','Téléphone','Montres','Apple Watch','Garmin','Pumpfoil','Commentaire','Source']];
+      L.forEach(a=>rows.push([(a.date||'').slice(0,16).replace('T',' '),a.nom,a.email,a.beta?'oui':'',EQ_TEL[a.tel]||'',(a.montres||[]).map(m=>EQ_MONTRE[m]||m).join(', '),EQ_APPLE[a.apple]||'',EQ_GARMIN[a.garmin]||'',EQ_PRAT[a.pratique]||'',a.commentaire,a.src]));
       const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});
       const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='equipement-riders.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)});
     const em=L.map(a=>a.email).filter(Boolean);
@@ -2441,10 +2452,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     L.forEach(a=>{const el=document.createElement('details');el.className='ct-it av-it'+(a.lu?'':' new');
       const sm=document.createElement('summary');const dt=a.date?new Date(a.date).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
       sm.innerHTML='<b></b><span></span><em></em>';
-      sm.querySelector('b').textContent=(EQ_TEL[a.tel]||'?')+' · '+(a.montres||[]).map(m=>m==='apple'&&a.apple?'Apple Watch '+(EQ_APPLE[a.apple]||''):m==='garmin'&&a.garmin?'Garmin '+(EQ_GARMIN[a.garmin]||''):EQ_MONTRE[m]||m).join(', ');
+      sm.querySelector('b').textContent=(a.beta?'★ ':'')+(a.nom?a.nom+' · ':'')+(EQ_TEL[a.tel]||'?')+' · '+(a.montres||[]).map(m=>m==='apple'&&a.apple?'Apple Watch '+(EQ_APPLE[a.apple]||''):m==='garmin'&&a.garmin?'Garmin '+(EQ_GARMIN[a.garmin]||''):EQ_MONTRE[m]||m).join(', ');
       sm.querySelector('span').textContent=(EQ_PRAT[a.pratique]||'')+(a.commentaire?' · '+a.commentaire.slice(0,60):'');sm.querySelector('em').textContent=dt;
       const body=document.createElement('div');body.className='ct-body';
-      const meta=document.createElement('p');meta.className='msg';meta.textContent=[dt,'Pumpfoil : '+(EQ_PRAT[a.pratique]||'—'),a.email,a.src?'source '+a.src:''].filter(Boolean).join(' · ');body.append(meta);
+      const meta=document.createElement('p');meta.className='msg';meta.textContent=[dt,a.beta?'★ Candidat bêta-testeur':'',a.nom,'Pumpfoil : '+(EQ_PRAT[a.pratique]||'—'),a.email,a.src?'source '+a.src:''].filter(Boolean).join(' · ');body.append(meta);
       if(a.commentaire){const p=document.createElement('p');p.textContent='« '+a.commentaire+' »';body.append(p)}
       const bb=document.createElement('div');bb.className='bar';bb.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
       if(a.email){const m=document.createElement('a');m.className='pill line small';m.href='mailto:'+a.email;m.textContent='Écrire';bb.append(m)}
