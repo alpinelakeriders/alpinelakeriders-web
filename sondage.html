@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petit sondage · Alpine Lake Riders</title>
+<meta name="description" content="20 secondes pour nous aider à coller au plus près de la pratique du pumpfoil.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://alpinelakeriders.com/sondage">
+<meta property="og:title" content="Petit sondage · Alpine Lake Riders">
+<meta property="og:description" content="20 secondes pour nous aider à coller au plus près de la pratique du pumpfoil. Merci 🙏🤙">
+<meta property="og:image" content="https://alpinelakeriders.com/media/partage-v2.jpg">
+<meta property="og:url" content="https://alpinelakeriders.com/sondage">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/media/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/media/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Sondage « équipement » : une colonne, au style de la page Liens. Les réponses ne sont lisibles que dans l'administration. */
+:root{
+  --bg:#ffffff; --fg:#0d1111; --muted:#6d7574; --line:#e6e9e8; --tint:#f4f6f6; --lake:#16757a; --err:#b3261e;
+  --sans:"Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0a0d0d; --fg:#eef1f0; --muted:#8e9897; --line:#1f2625; --tint:#121717; --lake:#4fb3b0; --err:#f2b8b5; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0d0d; --fg:#eef1f0; --muted:#8e9897; --line:#1f2625; --tint:#121717; --lake:#4fb3b0; --err:#f2b8b5; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;letter-spacing:-.005em;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--lake);outline-offset:3px}
+.label{font:500 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.logo-dark{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-light{display:none}:root:not([data-theme="light"]) .logo-dark{display:block}}
+:root[data-theme="dark"] .logo-light{display:none}
+:root[data-theme="dark"] .logo-dark{display:block}
+
+main{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+.head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:32px 0 8px}
+.head a img{width:130px;height:auto}
+.intro{font-size:17px;line-height:1.55;margin:8px 0 4px;text-align:left}
+.intro p{margin:0 0 10px}
+
+form{display:grid;gap:14px;margin-top:20px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;margin:0;min-width:0}
+legend{padding:0 6px;margin-left:-6px;font-weight:500;letter-spacing:-.01em;font-size:17px}
+.hint{display:block;font-size:13.5px;color:var(--muted);margin:2px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;user-select:none;transition:background .15s,border-color .15s,color .15s}
+.chip span:hover{border-color:var(--muted)}
+.chip input:checked+span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip input:focus-visible+span{outline:2px solid var(--lake);outline-offset:2px}
+.sub{border-color:var(--lake);background:var(--tint)}
+textarea{width:100%;min-height:96px;resize:vertical;font:400 16px/1.45 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.txt{width:100%;min-height:48px;font:400 16px/1.45 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.txt:focus{border-color:var(--lake);outline:none}
+textarea:focus{border-color:var(--lake);outline:none}
+.piege{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.send{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:4px}
+button[type=submit]{min-height:52px;border:0;border-radius:999px;background:var(--lake);color:#fff;font:500 16px/1 var(--sans);cursor:pointer}
+button[type=submit]:disabled{opacity:.6;cursor:default}
+.msg{font-size:14px;color:var(--muted);text-align:center;margin:0}
+.msg.err{color:var(--err)}
+.merci{text-align:center;padding:36px 8px 8px}
+.merci b{display:block;font-size:24px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+.merci p{color:var(--muted);margin:0 0 18px}
+.merci a.btn{display:inline-block;padding:12px 18px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-weight:500}
+.merci button{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px;cursor:pointer;margin-top:14px}
+footer{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:32px;text-align:center}
+footer p{font-size:13px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <a href="/" aria-label="Alpine Lake Riders, accueil">
+      <img class="logo-light" src="media/logo-alr-noir.svg" alt="Alpine Lake Riders" width="2869" height="1699">
+      <img class="logo-dark" src="media/logo-alr-blanc.svg" alt="Alpine Lake Riders" width="2869" height="1699">
+    </a>
+    <span class="label">Petit sondage · 20 secondes</span>
+  </div>
+
+  <section id="q">
+    <div class="intro">
+      <p>Salut les riders 👋</p>
+      <p>Dans le cadre du développement d'un nouveau produit, on a besoin de mieux connaître votre équipement, pour coller au plus près de la pratique du pumpfoil. Ça prend 20 secondes.</p>
+      <p>Ce sont surtout les pratiquants de pumpfoil qui nous intéressent, mais tout le monde peut répondre. Un grand merci pour votre aide 🙏🤙</p>
+    </div>
+
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>Tu pratiques le pumpfoil ?</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="pratique" value="regulier"><span>Oui, régulièrement</span></label>
+          <label class="chip"><input type="radio" name="pratique" value="parfois"><span>De temps en temps</span></label>
+          <label class="chip"><input type="radio" name="pratique" value="pasencore"><span>Pas encore</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ton téléphone</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="tel" value="iphone"><span>iPhone</span></label>
+          <label class="chip"><input type="radio" name="tel" value="android"><span>Android</span></label>
+          <label class="chip"><input type="radio" name="tel" value="les2"><span>Les deux</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>La montre que tu portes sur l'eau</legend>
+        <span class="hint">Plusieurs réponses possibles</span>
+        <div class="chips" id="montres">
+          <label class="chip"><input type="checkbox" name="montres" value="apple"><span>Apple Watch</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="garmin"><span>Garmin</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="coros"><span>Coros</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="suunto"><span>Suunto</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="polar"><span>Polar</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="wearos"><span>Samsung / Pixel (Wear OS)</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="huawei"><span>Huawei / Honor</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="amazfit"><span>Amazfit / Xiaomi</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="wahoo"><span>Wahoo</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="autre"><span>Autre</span></label>
+          <label class="chip"><input type="checkbox" name="montres" value="aucune"><span>Pas de montre</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sub" id="q-apple" hidden>
+        <legend>Quelle Apple Watch ?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="apple" value="ultra"><span>Ultra (1, 2 ou 3)</span></label>
+          <label class="chip"><input type="checkbox" name="apple" value="series"><span>Series</span></label>
+          <label class="chip"><input type="checkbox" name="apple" value="se"><span>SE</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="sub" id="q-garmin" hidden>
+        <legend>Quelle Garmin ?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="garmin" value="fenix"><span>Fenix</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="epix"><span>Epix</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="enduro"><span>Enduro</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="forerunner"><span>Forerunner</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="instinct"><span>Instinct</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="venu"><span>Venu / Vivoactive</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="quatix"><span>Quatix</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="descent"><span>Descent</span></label>
+          <label class="chip"><input type="checkbox" name="garmin" value="autre"><span>Autre</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Un commentaire ?</legend>
+        <span class="hint">Facultatif : le modèle exact, une remarque…</span>
+        <textarea name="commentaire" maxlength="1000" aria-label="Commentaire"></textarea>
+      </fieldset>
+
+      <fieldset>
+        <legend>Être tenu au courant ?</legend>
+        <span class="hint">Facultatif : laisse ton e-mail si tu veux des nouvelles du projet. Il ne sert qu'à ça.</span>
+        <input class="txt" type="email" name="email" maxlength="200" autocomplete="email" inputmode="email" placeholder="ton@email.fr" aria-label="E-mail">
+      </fieldset>
+
+      <div class="piege" aria-hidden="true"><label>Ne pas remplir <input name="site" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="send">
+        <button type="submit">Envoyer</button>
+        <p class="msg" id="m" role="status" aria-live="polite">Tes réponses restent privées, elles ne sont pas publiées.</p>
+      </div>
+    </form>
+  </section>
+
+  <section class="merci" id="ok" hidden>
+    <b>Merci beaucoup ! 🤙</b>
+    <p>Ta réponse est bien enregistrée.</p>
+    <a class="btn" href="/">Découvrir Alpine Lake Riders</a><br>
+    <button type="button" id="edit">Modifier ma réponse</button>
+  </section>
+
+  <footer>
+    <p>Alpine Lake Riders · Lac de la Terrasse, Isère</p>
+  </footer>
+</main>
+
+<script src="js/config.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const f = $('f'), m = $('m');
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  // Identifiant aléatoire du navigateur : un nouvel envoi remplace la réponse précédente
+  let vid = store.get('alr-sondage-id');
+  if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); store.set('alr-sondage-id', vid); }
+  const src = (() => { try { return (new URLSearchParams(location.search).get('src') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20); } catch (e) { return ''; } })();
+  const vals = n => [...f.querySelectorAll('input[name="' + n + '"]:checked')].map(i => i.value);
+
+  // Questions de détail : Apple Watch et Garmin. « Pas de montre » décoche les autres et inversement.
+  function sync() {
+    const w = vals('montres');
+    $('q-apple').hidden = !w.includes('apple');
+    $('q-garmin').hidden = !w.includes('garmin');
+  }
+  $('montres').addEventListener('change', e => {
+    const t = e.target;
+    if (t.checked && t.value === 'aucune') f.querySelectorAll('input[name="montres"]').forEach(i => { if (i !== t) i.checked = false; });
+    else if (t.checked) f.querySelector('input[name="montres"][value="aucune"]').checked = false;
+    sync();
+  });
+
+  // Réponse déjà envoyée depuis ce navigateur : on la remet dans le formulaire
+  const prev = (() => { try { return JSON.parse(store.get('alr-sondage-rep') || 'null'); } catch (e) { return null; } })();
+  function fill(r) {
+    ['pratique', 'tel'].forEach(n => { const i = f.querySelector('input[name="' + n + '"][value="' + r[n] + '"]'); if (i) i.checked = true; });
+    ['montres', 'apple', 'garmin'].forEach(n => (r[n] || []).forEach(v => { const i = f.querySelector('input[name="' + n + '"][value="' + v + '"]'); if (i) i.checked = true; }));
+    f.commentaire.value = r.commentaire || '';
+    f.email.value = r.email || '';
+    sync();
+  }
+  const show = done => { $('q').hidden = done; $('ok').hidden = !done; window.scrollTo(0, 0); };
+  if (prev) { fill(prev); show(true); }
+  $('edit').addEventListener('click', () => show(false));
+
+  const say = (t, err) => { m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const r = { pratique: vals('pratique')[0] || '', tel: vals('tel')[0] || '', montres: vals('montres'),
+      apple: vals('apple'), garmin: vals('garmin'), commentaire: f.commentaire.value.trim(), email: f.email.value.trim(), src };
+    if (!r.montres.includes('apple')) r.apple = [];
+    if (!r.montres.includes('garmin')) r.garmin = [];
+    if (!r.tel) { say('Dis-nous quel téléphone tu as.', true); f.querySelector('input[name="tel"]').focus(); return; }
+    if (!r.montres.length) { say('Choisis ta montre, ou « Pas de montre ».', true); f.querySelector('input[name="montres"]').focus(); return; }
+    if (r.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) { say('Cet e-mail ne semble pas valide (ou laisse le champ vide).', true); f.email.focus(); return; }
+    const C = window.ALR_CONFIG;
+    if (!C) { say('Envoi indisponible pour le moment, réessaie plus tard.', true); return; }
+    const b = f.querySelector('button[type=submit]'); b.disabled = true; say('Envoi…');
+    try {
+      const res = await fetch(C.url + '/rest/v1/rpc/repondre_sondage', {
+        method: 'POST',
+        headers: { apikey: C.anonKey, Authorization: 'Bearer ' + C.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_visiteur: vid, p_reponse: r, p_piege: f.site.value || '' }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      store.set('alr-sondage-rep', JSON.stringify(r));
+      say('Tes réponses restent privées, elles ne sont pas publiées.');
+      show(true);
+    } catch (err) {
+      say('L’envoi n’a pas marché. Vérifie ta connexion et réessaie.', true);
+    } finally { b.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
