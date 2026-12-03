@@ -1,4 +1,5 @@
--- Formulaire « Ton équipement de rider » (page /equipement, lien direct, non référencée).
+-- Formulaire « Ton équipement de rider » (page publique /equipement, réponses privées).
+-- 03/12 : ajout de « nom » (prénom et nom, facultatif) et « beta » (candidat bêta-testeur, e-mail obligatoire).
 -- Les visiteurs n'écrivent jamais directement dans docs : tout passe par donner_equipement().
 -- La collection « equipement » n'est lisible que par les admins (elle n'est pas dans la liste publique de docs).
 -- Une réponse par navigateur (identifiant aléatoire, on n'en garde que l'empreinte md5) : un nouvel envoi remplace l'ancien.
@@ -12,6 +13,8 @@ declare v text := btrim(coalesce(p_visiteur,'')); a jsonb := coalesce(p_rep,'{}'
   commentaire text := btrim(coalesce(a->>'commentaire',''));
   email text := lower(btrim(coalesce(a->>'email','')));
   src text := left(btrim(coalesce(a->>'src','')),20);
+  nom text := btrim(coalesce(a->>'nom',''));
+  beta boolean := coalesce((a->>'beta')::boolean, false);
   montres jsonb := '[]'::jsonb; m text;
 begin
   if coalesce(p_piege,'') <> '' then return true; end if;
@@ -30,6 +33,8 @@ begin
   if apple not in ('','ultra','s9','s8','se','nsp') then raise exception 'apple' using errcode = '22023'; end if;
   if garmin not in ('','fenix','epix','enduro','forerunner','instinct','venu','quatix','descent','autre') then raise exception 'garmin' using errcode = '22023'; end if;
   if pratique not in ('regulier','parfois','pasencore') then raise exception 'pratique' using errcode = '22023'; end if;
+  if length(nom) > 80 then raise exception 'long' using errcode = '22023'; end if;
+  if beta and email = '' then raise exception 'email' using errcode = '22023'; end if;
   if length(commentaire) > 1500 then raise exception 'long' using errcode = '22023'; end if;
   if email <> '' and (length(email) > 200 or email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$') then raise exception 'email' using errcode = '22023'; end if;
   if (select count(*) from docs where collection = 'equipement' and updated_at > now() - interval '10 minutes') >= 80
@@ -38,6 +43,7 @@ begin
   values ('equipement', 'e-' || md5(v), jsonb_strip_nulls(jsonb_build_object(
       'tel', tel, 'montres', montres, 'apple', nullif(apple,''), 'garmin', nullif(garmin,''),
       'pratique', pratique, 'commentaire', nullif(commentaire,''), 'email', nullif(email,''),
+      'nom', nullif(nom,''), 'beta', case when beta then true end,
       'src', nullif(src,''), 'date', now(), 'lu', false)), now())
   on conflict (collection, id) do update set data = excluded.data, updated_at = now();
   return true;

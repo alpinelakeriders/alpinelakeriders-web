@@ -205,6 +205,8 @@
     'Trop de messages en ce moment, réessayez dans quelques minutes.':'Too many messages right now, please try again in a few minutes.',
 
     // Avis des riders
+    'Bêta-testeurs':'Beta testers','Nouveau produit · Bêta-testeurs':'New product · Beta testers','Ton équipement de rider':'Your riding gear','Répondre en 30 secondes':'Answer in 30 seconds',
+    'On prépare un nouveau produit pour le pumpfoil et on cherchera bientôt des bêta-testeurs. Dis-nous en 30 secondes quel téléphone et quelle montre tu utilises, et inscris-toi si tu veux tester en avant-première.':'We are working on a new pumpfoil product and will soon be looking for beta testers. Tell us in 30 seconds which phone and watch you use, and sign up if you would like to test it first.',
     'Avis':'Reviews','Avis des riders':'Rider reviews',"Ce qu'en disent les riders":'What riders say',
     "Vous avez ridé avec nous ? Donnez votre avis en 2 minutes. Plus nous serons nombreux, plus nous pèserons auprès des communes, de la communauté de communes et de la Région pour garder nos spots ouverts : cet hiver encore, le ponton de la Terrasse est fermé plusieurs semaines.":"Have you ridden with us? Share your feedback in 2 minutes. The more of us there are, the more weight we carry with local councils and the Region to keep our spots open: this winter again, the La Terrasse pontoon is closed for several weeks.",
     'Voir tous les avis':'See all reviews','Donner mon avis':'Give my feedback','Modifier mon avis':'Edit my feedback','Fermer le questionnaire':'Close the questionnaire',
