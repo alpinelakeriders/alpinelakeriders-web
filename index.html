@@ -1459,7 +1459,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 
 <div class="admin" id="admin" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title"><div class="wrap">
   <div class="admin-head"><div><h2 id="admin-title">Administration</h2><p class="adm-ver" id="adm-ver" aria-live="polite"></p></div><div style="display:flex;gap:8px"><button class="pill line small" id="logout" type="button" hidden>Se déconnecter</button><button class="pill line small" id="close-admin" type="button">Fermer</button></div>
-    <nav class="adm-nav" id="adm-nav" aria-label="Rubriques de l'administration"><button type="button" data-go="sec-visites">Visites</button><button type="button" data-go="sec-agenda">Agenda</button><button type="button" data-go="sec-cr">Comptes rendus</button><button type="button" data-go="sec-contact">Reçus<b class="nav-n" id="ct-n" hidden></b></button><button type="button" data-go="sec-avis">Avis<b class="nav-n" id="av-n" hidden></b></button><button type="button" data-go="sec-msg">Messages</button><button type="button" data-go="sec-membres">Membres</button><button type="button" data-go="sec-textes">Textes</button><button type="button" data-go="sec-photos">Photos</button><button type="button" data-go="sec-apero-ph">Photos apéro</button><button type="button" data-go="sec-lacs">Lacs</button><button type="button" data-go="sec-admins">Administrateurs</button><a class="go-spots" href="spots-pumpfoil.html">Annuaire des spots ↗</a><button type="button" data-go="sec-seo">Référencement</button><button type="button" class="all" id="adm-all">Tout déplier</button></nav></div>
+    <nav class="adm-nav" id="adm-nav" aria-label="Rubriques de l'administration"><button type="button" data-go="sec-visites">Visites</button><button type="button" data-go="sec-agenda">Agenda</button><button type="button" data-go="sec-cr">Comptes rendus</button><button type="button" data-go="sec-contact">Reçus<b class="nav-n" id="ct-n" hidden></b></button><button type="button" data-go="sec-avis">Avis<b class="nav-n" id="av-n" hidden></b></button><button type="button" data-go="sec-sondage">Sondage équipement<b class="nav-n" id="so-n" hidden></b></button><button type="button" data-go="sec-msg">Messages</button><button type="button" data-go="sec-membres">Membres</button><button type="button" data-go="sec-textes">Textes</button><button type="button" data-go="sec-photos">Photos</button><button type="button" data-go="sec-apero-ph">Photos apéro</button><button type="button" data-go="sec-lacs">Lacs</button><button type="button" data-go="sec-admins">Administrateurs</button><a class="go-spots" href="spots-pumpfoil.html">Annuaire des spots ↗</a><button type="button" data-go="sec-seo">Référencement</button><button type="button" class="all" id="adm-all">Tout déplier</button></nav></div>
   <button class="pill ink small adm-top" id="adm-top" type="button">↑ Menu</button>
   <div class="gate" id="gate">
     <p class="msg" id="gate-msg">Vérification de l'accès…</p>
@@ -1550,6 +1550,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <h3>Avis des membres</h3>
       <p class="adm-intro">Réponses au questionnaire « Donner mon avis ». Rien n'est publié sans votre clic sur « Publier » (et seulement si la personne l'a accepté). Les remarques « à améliorer » restent privées. Les moyennes affichées sur le site portent sur tous les avis reçus.</p>
       <div id="av-adm"><p class="msg">Chargement…</p></div>
+    </section>
+    <section class="adm-sec" id="sec-sondage">
+      <h3>Sondage équipement</h3>
+      <p class="adm-intro">Réponses au sondage téléphone et montre (alpinelakeriders.com/sondage). Visibles ici seulement : rien n'est publié sur le site. Une réponse par navigateur, modifiable par la personne.</p>
+      <div id="so-adm"><p class="msg">Chargement…</p></div>
     </section>
     <section class="adm-sec" id="sec-msg">
       <h3>Messages et consignes</h3>
@@ -2239,7 +2244,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.46';
+  const SITE_VERSION='1.47';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -2258,7 +2263,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     $('gate').hidden=true;$('admin-body').hidden=false;$('logout').hidden=false;
     document.querySelectorAll('[data-admin-only]').forEach(e=>e.hidden=false);
     try{localStorage.setItem('alr-admin','1')}catch(e){}
-    fillTextForm();renderEditor();renderAnEditor();loadInscriptions();loadContacts();loadAvis();loadAdmins();loadStats();loadLakes();
+    fillTextForm();renderEditor();renderAnEditor();loadInscriptions();loadContacts();loadAvis();loadSondage();loadAdmins();loadStats();loadLakes();
     try{assets=window.claude&&await window.claude.use('assets')}catch(e){}
     renderPhEditor();phCleanDupes();
   });
@@ -2328,6 +2333,52 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       const wl=document.createElement('p');wl.className='msg';wl.textContent='Contact introuvable ou nom différent dans WhatsApp ? Ouvrez WhatsApp et choisissez vous-même la personne :';
       box.append(f,list,wl,wa);show('')});
     return w}
+  // Sondage équipement (admin) : comptes par réponse, commentaires, e-mails, export CSV
+  const SO_L={pratique:{regulier:'Oui, régulièrement',parfois:'De temps en temps',pasencore:'Pas encore'},
+    tel:{iphone:'iPhone',android:'Android',les2:'Les deux'},
+    montres:{apple:'Apple Watch',garmin:'Garmin',coros:'Coros',suunto:'Suunto',polar:'Polar',wearos:'Samsung / Pixel (Wear OS)',huawei:'Huawei / Honor',amazfit:'Amazfit / Xiaomi',wahoo:'Wahoo',autre:'Autre',aucune:'Pas de montre'},
+    apple:{ultra:'Ultra',series:'Series',se:'SE'},
+    garmin:{fenix:'Fenix',epix:'Epix',enduro:'Enduro',forerunner:'Forerunner',instinct:'Instinct',venu:'Venu / Vivoactive',quatix:'Quatix',descent:'Descent',autre:'Autre'}};
+  const SO_T={pratique:'Pratique du pumpfoil',tel:'Téléphone',montres:'Montre sur l’eau',apple:'Modèle Apple Watch',garmin:'Modèle Garmin'};
+  async function loadSondage(){const box=$('so-adm');
+    let list;try{const q=await db.collection('sondages').get();list=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(a=>a.sondage==='equipement').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
+    catch(e){box.innerHTML='<p class="msg err">Réponses indisponibles.</p>';return}
+    let vu=0;try{vu=+localStorage.getItem('alr-so-vu')||0}catch(e){}
+    const nu=Math.max(0,list.length-vu);$('so-n').hidden=!nu;$('so-n').textContent=nu;
+    box.textContent='';if(!list.length){box.innerHTML='<p class="msg">Aucune réponse pour l’instant. Lien à partager : alpinelakeriders.com/sondage</p>';return}
+    const seen=()=>{try{localStorage.setItem('alr-so-vu',list.length)}catch(e){};$('so-n').hidden=true};$('sec-sondage').addEventListener('click',seen,{once:true});document.querySelector('[data-go="sec-sondage"]').addEventListener('click',seen,{once:true});
+    const pr=list.filter(a=>a.pratique==='regulier'||a.pratique==='parfois');
+    const kpi=document.createElement('div');kpi.className='av-adm-kpi';
+    const pct=(n,t)=>t?Math.round(100*n/t)+' %':'—';
+    [[list.length,'réponses'],[pr.length,'pratiquent le pumpfoil'],[pct(list.filter(a=>a.tel==='iphone'||a.tel==='les2').length,list.length),'ont un iPhone'],[pct(list.filter(a=>(a.montres||[]).includes('apple')).length,list.length),'Apple Watch'],[pct(list.filter(a=>(a.montres||[]).includes('garmin')).length,list.length),'Garmin']].forEach(([v,l])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=l;d.append(b,s);kpi.append(d)});
+    box.append(kpi);
+    // Filtre : tout le monde ou seulement les pratiquants
+    const fl=document.createElement('div');fl.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px';
+    const res=document.createElement('div');let only=false;
+    [['Tout le monde',false],['Pratiquants seulement',true]].forEach(([l,v])=>{const c=document.createElement('button');c.type='button';c.className='chip';c.textContent=l;c.setAttribute('aria-pressed',v===only?'true':'false');
+      c.addEventListener('click',()=>{only=v;fl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));draw()});fl.append(c)});
+    function draw(){res.textContent='';const L=only?pr:list;
+      Object.keys(SO_T).forEach(k=>{const base=k==='apple'?L.filter(a=>(a.montres||[]).includes('apple')):k==='garmin'?L.filter(a=>(a.montres||[]).includes('garmin')):L;
+        if(!base.length)return;const cnt={};base.forEach(a=>[].concat(a[k]||[]).forEach(v=>cnt[v]=(cnt[v]||0)+1));
+        const t=document.createElement('p');t.className='label';t.style.margin='16px 0 8px';t.textContent=SO_T[k]+' · '+base.length+' réponse'+(base.length>1?'s':'');res.append(t);
+        const w=document.createElement('div');w.style.cssText='display:grid;gap:6px';
+        Object.keys(SO_L[k]).filter(v=>cnt[v]).sort((x,y)=>cnt[y]-cnt[x]).forEach(v=>{const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;font-size:14px';
+          const n=document.createElement('span');n.textContent=SO_L[k][v];const bar=document.createElement('i');bar.style.cssText='display:block;height:8px;border-radius:4px;background:var(--lake,#16757a);width:'+Math.max(2,100*cnt[v]/base.length)+'%';
+          const c=document.createElement('span');c.style.cssText='font-variant-numeric:tabular-nums;color:var(--muted)';c.textContent=cnt[v]+' · '+Math.round(100*cnt[v]/base.length)+' %';
+          const bw=document.createElement('span');bw.append(bar);r.append(n,bw,c);w.append(r)});
+        res.append(w)});
+      const coms=L.filter(a=>a.commentaire);if(coms.length){const t=document.createElement('p');t.className='label';t.style.margin='20px 0 8px';t.textContent='Commentaires ('+coms.length+')';res.append(t);
+        coms.forEach(a=>{const p=document.createElement('p');p.style.cssText='margin:0 0 8px;font-size:14px';p.textContent='« '+a.commentaire+' » · '+[SO_L.tel[a.tel],(a.montres||[]).map(v=>SO_L.montres[v]).join(', ')].filter(Boolean).join(' · ');res.append(p)})}
+      const ml=L.filter(a=>a.email);if(ml.length){const t=document.createElement('p');t.className='label';t.style.margin='20px 0 8px';t.textContent='Veulent être tenus au courant ('+ml.length+')';res.append(t);
+        const p=document.createElement('p');p.style.cssText='margin:0;font-size:14px;word-break:break-word';p.textContent=ml.map(a=>a.email).join(', ');res.append(p)}}
+    const ex=document.createElement('button');ex.type='button';ex.className='pill line small';ex.textContent='Exporter les réponses (CSV)';
+    ex.addEventListener('click',()=>{const c=v=>{v=v==null?'':String(v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+      const lab=(k,v)=>[].concat(v||[]).map(x=>SO_L[k][x]||x).join(', ');
+      const rows=[['Date','Pratique','Téléphone','Montres','Apple Watch','Garmin','Commentaire','E-mail','Source']];
+      list.forEach(a=>rows.push([(a.date||'').slice(0,16).replace('T',' '),lab('pratique',a.pratique),lab('tel',a.tel),lab('montres',a.montres),lab('apple',a.apple),lab('garmin',a.garmin),a.commentaire,a.email,a.src]));
+      const blob=new Blob(['﻿'+rows.map(r=>r.map(c).join(';')).join('\n')],{type:'text/csv;charset=utf-8'});
+      const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='sondage-equipement.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),2000)});
+    fl.append(ex);box.append(fl,res);draw()}
   // Avis des membres (admin)
   async function loadAvis(){const box=$('av-adm');
     let list;try{const q=await db.collection('avis').get();list=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))}
