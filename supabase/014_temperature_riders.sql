@@ -77,7 +77,7 @@ begin
   if kid is null then raise exception 'cle invalide' using errcode = '28000'; end if;
   if p_session_id is null or length(p_session_id) not between 1 and 100 then raise exception 'session_id invalide' using errcode = '22023'; end if;
   if p_temp_c is null or p_temp_c < -2 or p_temp_c > 40 then raise exception 'temperature hors plage' using errcode = '22023'; end if;
-  if p_measured_at is null or p_measured_at > now() + interval '15 minutes' or p_measured_at < now() - interval '30 days' then
+  if p_measured_at is null or p_measured_at > now() + interval '15 minutes' or p_measured_at < now() - interval '2 years' then
     raise exception 'horodatage invalide' using errcode = '22023'; end if;
   if p_lat is null or p_lon is null or abs(p_lat) > 90 or abs(p_lon) > 180 then raise exception 'position invalide' using errcode = '22023'; end if;
   update api_keys set last_used_at = now() where id = kid;
@@ -107,6 +107,42 @@ begin
 end $$;
 revoke execute on function public.rider_water_temp(text, text, timestamptz, numeric, double precision, double precision, text) from public;
 grant execute on function public.rider_water_temp(text, text, timestamptz, numeric, double precision, double precision, text) to anon, authenticated;
+
+-- 6. Envoi groupé : p_items = tableau JSON de { session_id, measured_at, temp_c, lat, lon, rider? } (500 au plus)
+--    Chaque mesure est traitée à part : une mesure invalide n'empêche pas les autres.
+create or replace function public.rider_water_temp_batch(p_key text, p_items jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare it jsonb; res jsonb := '[]'::jsonb; r jsonb;
+begin
+  if not exists (select 1 from api_keys where key_hash = encode(digest(coalesce(p_key,''), 'sha256'), 'hex') and active) then
+    raise exception 'cle invalide' using errcode = '28000'; end if;
+  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) > 500 then
+    raise exception 'tableau de 500 mesures au plus attendu' using errcode = '22023'; end if;
+  for it in select * from jsonb_array_elements(p_items) loop
+    begin
+      r := public.rider_water_temp(p_key, it->>'session_id', (it->>'measured_at')::timestamptz, (it->>'temp_c')::numeric,
+             (it->>'lat')::double precision, (it->>'lon')::double precision, it->>'rider');
+      res := res || jsonb_build_array(jsonb_build_object('session_id', it->>'session_id') || r);
+    exception when others then
+      res := res || jsonb_build_array(jsonb_build_object('session_id', it->>'session_id', 'ok', false, 'erreur', sqlerrm));
+    end;
+  end loop;
+  return jsonb_build_object('ok', true, 'resultats', res);
+end $$;
+revoke execute on function public.rider_water_temp_batch(text, jsonb) from public;
+grant execute on function public.rider_water_temp_batch(text, jsonb) to anon, authenticated;
+
+-- 7. Historique affiché sur le site : un point par lac et par jour ; le jour où un rider a mesuré,
+--    sa mesure (la plus froide du jour) remplace le relevé satellite.
+create or replace view public.lake_temp_history with (security_invoker = true) as
+  with r as (
+    select lake, (measured_at at time zone 'Europe/Paris')::date as acquired_on, min(temp_c) as temp_c
+    from public.lake_live where origine = 'rider' group by 1, 2)
+  select lake, acquired_on, temp_c, 'rider'::text as origine from r
+  union all
+  select t.lake, t.acquired_on, t.temp_c, 'satellite' from public.lake_temperature t
+  where not t.rejected and not exists (select 1 from r where r.lake = t.lake and r.acquired_on = t.acquired_on);
+grant select on public.lake_temp_history to anon, authenticated;
 
 -- Créer la clé de l'appli (à faire une fois, la garder de côté) :
 --   select public.create_api_key('Montre pumpfoil – bêta');

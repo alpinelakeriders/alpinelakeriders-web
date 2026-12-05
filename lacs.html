@@ -114,7 +114,7 @@ footer p+p{margin-top:8px}
   var get=function(p){return fetch((c.readUrl||c.url)+'/rest/v1/'+p,H).then(function(r){return r.ok?r.json():[]}).catch(function(){return []})};
   Promise.all([
     get('lakes?select=slug,name,commune,ordre,lat,lon&order=ordre'),
-    get('lake_temperature?select=lake,acquired_on,temp_c&rejected=is.false&acquired_on=gte.'+since.toISOString().slice(0,10)+'&order=acquired_on.desc&limit=2000'),
+    get('lake_temp_history?select=lake,acquired_on,temp_c,origine&acquired_on=gte.'+since.toISOString().slice(0,10)+'&order=acquired_on.desc&limit=2000'),
     get('lake_live_latest?select=lake,measured_at,temp_c,origine'),
     get('lake_temp_estimate?select=lake,temp_c&day=eq.'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}))
   ]).then(function(r){
