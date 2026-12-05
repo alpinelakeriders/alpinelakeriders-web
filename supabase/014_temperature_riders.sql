@@ -47,10 +47,11 @@ end $$;
 revoke execute on function public.create_api_key(text) from public, anon;
 grant execute on function public.create_api_key(text) to authenticated;
 
--- 4. Toutes les mesures reçues (même hors des lacs connus, pour ajouter des spots plus tard)
+-- 4. Toutes les mesures reçues (même hors des lacs connus, pour ajouter des spots plus tard).
+--    Une session peut envoyer un seul point (son minimum) ou toute sa courbe (un point par minute au plus).
 create table if not exists public.rider_water_temp (
   id bigint generated always as identity primary key,
-  session_id text not null unique,          -- identifiant de session côté appli : renvoi sans doublon
+  session_id text not null,                 -- identifiant de session côté appli
   measured_at timestamptz not null,
   temp_c numeric(4,1) not null,
   lat double precision not null,
@@ -59,7 +60,8 @@ create table if not exists public.rider_water_temp (
   distance_m integer,
   rider text,                               -- facultatif, jamais affiché
   api_key_id bigint references public.api_keys(id),
-  received_at timestamptz not null default now()
+  received_at timestamptz not null default now(),
+  unique (session_id, measured_at)          -- plusieurs points par session (courbe), renvoi sans doublon
 );
 alter table public.rider_water_temp enable row level security;
 create policy "admins lisent les mesures riders" on public.rider_water_temp for select to authenticated using (public.is_admin());
@@ -91,12 +93,12 @@ begin
 
   insert into rider_water_temp (session_id, measured_at, temp_c, lat, lon, lake, distance_m, rider, api_key_id)
   values (p_session_id, p_measured_at, round(p_temp_c, 1), p_lat, p_lon, best, bestd, left(p_rider, 60), kid)
-  on conflict (session_id) do nothing;
+  on conflict (session_id, measured_at) do nothing;
   nouveau := found;
 
   if best is not null and nouveau then
     insert into lake_live (lake, measured_at, temp_c, source, origine)
-    values (best, p_measured_at, round(p_temp_c, 1), 'rider:' || p_session_id, 'rider')
+    values (best, p_measured_at, round(p_temp_c, 1), left('rider:' || p_session_id, 120), 'rider')
     on conflict do nothing;
   end if;
 

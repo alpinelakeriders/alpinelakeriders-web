@@ -9,7 +9,8 @@
 //     "lat": 45.3197, "lon": 5.9478, "rider": "facultatif" }
 // Envoi groupé (historique) : { "mesures": [ { session_id, measured_at, temp_c, lat, lon }, … ] }, 500 au plus
 //   → 200 { ok, resultats: [ { session_id, ok, doublon, lac, nom, distance_m, affichee } ou { session_id, ok:false, erreur } ] }
-// Mesures acceptées jusqu'à 2 ans en arrière.
+// Mesures acceptées jusqu'à 2 ans en arrière. Plusieurs points par session possibles (courbe, 1 par minute au plus) :
+// l'anti-doublon porte sur le couple session_id + measured_at.
 // Réponses : 200 { ok, doublon, lac, nom, distance_m, affichee }
 //            400 données invalides · 401 clé absente ou invalide · 502 base indisponible
 const SB = 'https://lhnwxbgaemphzmceieht.supabase.co';
