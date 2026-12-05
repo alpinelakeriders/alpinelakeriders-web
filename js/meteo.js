@@ -80,7 +80,7 @@
     var H=d&&d.hourly;if(!H||!H.time)return null;
     var now=nowParis(),days=(d.daily&&d.daily.time)||[];
     var di=Math.max(0,days.indexOf(now.day));
-    function sun(i){var s=(d.daily.sunrise||[])[i],e=(d.daily.sunset||[])[i];return s&&e?[+s.slice(11,13)+s.slice(14,16)/60,+e.slice(11,13)+e.slice(14,16)/60]:[8,18]}
+    function sun(i){var s=val(d.daily,'sunrise',i),e=val(d.daily,'sunset',i);return s&&e?[+s.slice(11,13)+s.slice(14,16)/60,+e.slice(11,13)+e.slice(14,16)/60]:[8,18]}
     var se=sun(di),demain=false;
     // Le soir (moins d'une heure de jour restante), on passe au lendemain
     if(now.h>se[1]-1&&days[di+1]){di++;se=sun(di);demain=true}
