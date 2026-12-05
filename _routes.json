@@ -5,6 +5,7 @@
     "/index.html",
     "/api/nuages",
     "/api/lieu",
+    "/api/temperature-eau",
     "/liens",
     "/liens.html",
     "/lacs",
