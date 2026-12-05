@@ -277,6 +277,8 @@
     [/^(≈ )?-?\d+,\d °C$/,function(m){return dec(m[0])}],
     [new RegExp('^Dernière mesure de température le (\\d{1,2}) '+reM+'$'),function(m){return 'Last temperature reading on '+m[1]+' '+MOIS[m[2]]}],
     [new RegExp('^Mesure directe du (\\d{1,2}) '+reM+' à (\\d{1,2})h(\\d{2})$'),function(m){return 'Direct reading on '+m[1]+' '+MOIS[m[2]]+' at '+hour(m[3],m[4])}],
+    [new RegExp('^Mesurée par un rider le (\\d{1,2}) '+reM+' à (\\d{1,2})h(\\d{2})$'),function(m){return 'Measured by a rider on '+m[1]+' '+MOIS[m[2]]+' at '+hour(m[3],m[4])}],
+    [new RegExp('^rider, (\\d{1,2}) '+reMC+'$'),function(m){return 'rider, '+m[1]+' '+MC[m[2]]}],
     [new RegExp('^sonde, (\\d{1,2}) '+reMC+'$'),function(m){return 'probe, '+m[1]+' '+MC[m[2]]}],
     [new RegExp('^Sonde, (\\d{1,2}) '+reM+' à (\\d{1,2})h(\\d{2})$'),function(m){return 'Probe, '+m[1]+' '+MOIS[m[2]]+' at '+hour(m[3],m[4])}],
     [/^Mesures des 12 derniers mois, (.*)$/,function(m){return 'Readings over the last 12 months, '+m[1]}],
