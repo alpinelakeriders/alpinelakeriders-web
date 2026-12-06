@@ -149,3 +149,22 @@ grant select on public.lake_temp_history to anon, authenticated;
 -- Créer la clé de l'appli (à faire une fois, la garder de côté) :
 --   select public.create_api_key('Montre pumpfoil – bêta');
 -- Révoquer : update public.api_keys set active = false where label = '…';
+
+-- 06/12/2026 (appliqué) : pour les riders, la température affichée est la plus basse de la dernière
+-- journée de mesures (heure de Paris), comme dans l'historique, et non le dernier point reçu.
+create or replace view public.lake_live_latest with (security_invoker = true) as
+with last as (
+  select distinct on (lake) lake, measured_at, temp_c, origine
+  from public.lake_live order by lake, measured_at desc
+)
+select l.lake,
+  coalesce(m.measured_at, l.measured_at) as measured_at,
+  coalesce(m.temp_c, l.temp_c) as temp_c,
+  l.origine
+from last l
+left join lateral (
+  select r.measured_at, r.temp_c from public.lake_live r
+  where l.origine = 'rider' and r.lake = l.lake and r.origine = 'rider'
+    and (r.measured_at at time zone 'Europe/Paris')::date = (l.measured_at at time zone 'Europe/Paris')::date
+  order by r.temp_c asc, r.measured_at desc limit 1
+) m on true;
