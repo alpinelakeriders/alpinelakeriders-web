@@ -26,8 +26,8 @@
 <meta name="twitter:image" content="https://alpinelakeriders.com/media/partage-v2.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#ffffff">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Alpine Lake Riders","alternateName":"Alpine Lake Riders Association","url":"https://alpinelakeriders.com/","logo":"https://alpinelakeriders.com/media/logo-alr-noir.svg","image":"https://alpinelakeriders.com/media/partage-v2.jpg","description":"Association de pumpfoil des lacs alpins (Isère, Savoie, Haute-Savoie) : sessions, initiations au pumpfoil en dropstart et Apéros Pumpfoil au lac de la Terrasse.","sport":"Pumpfoil","email":"alpinelakeriders@gmail.com","address":{"@type":"PostalAddress","addressLocality":"La Terrasse","postalCode":"38660","addressRegion":"Isère","addressCountry":"FR"},"sameAs":["https://www.instagram.com/alpinelakeriders/","https://chat.whatsapp.com/D0wUPuh0QP87qtSMwNR3xT"],"areaServed":["Isère","Savoie","Haute-Savoie"],"location":{"@type":"Place","name":"Lac de la Terrasse","address":{"@type":"PostalAddress","addressLocality":"La Terrasse","postalCode":"38660","addressRegion":"Isère","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":45.319731,"longitude":5.947815}}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Alpine Lake Riders","alternateName":"Lake Riders","url":"https://alpinelakeriders.com/","inLanguage":["fr","en"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","@id":"https://alpinelakeriders.com/#asso","name":"Alpine Lake Riders","legalName":"Alpine Lake Riders","alternateName":["Alpine Lake Riders Association","ALR","AlpineLakeRiders","alpinelakeriders.com"],"foundingDate":"2026","url":"https://alpinelakeriders.com/","logo":"https://alpinelakeriders.com/media/logo-alr-noir.svg","image":"https://alpinelakeriders.com/media/partage-v2.jpg","description":"Association de pumpfoil des lacs alpins (Isère, Savoie, Haute-Savoie) : sessions, initiations au pumpfoil en dropstart et Apéros Pumpfoil au lac de la Terrasse.","sport":"Pumpfoil","email":"alpinelakeriders@gmail.com","address":{"@type":"PostalAddress","addressLocality":"La Terrasse","postalCode":"38660","addressRegion":"Isère","addressCountry":"FR"},"sameAs":["https://www.instagram.com/alpinelakeriders/","https://chat.whatsapp.com/D0wUPuh0QP87qtSMwNR3xT"],"areaServed":["Isère","Savoie","Haute-Savoie"],"location":{"@type":"Place","name":"Lac de la Terrasse","address":{"@type":"PostalAddress","addressLocality":"La Terrasse","postalCode":"38660","addressRegion":"Isère","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":45.319731,"longitude":5.947815}}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://alpinelakeriders.com/#site","name":"Alpine Lake Riders","alternateName":["ALR","Lake Riders","alpinelakeriders.com"],"url":"https://alpinelakeriders.com/","inLanguage":["fr","en"],"publisher":{"@id":"https://alpinelakeriders.com/#asso"}}</script>
 <link rel="icon" href="/media/favicon.svg?v=3" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/media/icons/apple-touch-icon.png">
@@ -95,6 +95,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (max-width:760px){.hero{aspect-ratio:4/3.4}.hero video,.hero .poster{object-position:47% 50%}}
 .hero > *{position:relative;z-index:2}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .hero .mark{position:absolute;right:clamp(14px,3.2vw,56px);bottom:clamp(12px,3vw,48px);margin:0}
 .hero .mark img{width:clamp(110px,17vw,300px);height:auto;filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}
 .vbtn{position:absolute;left:clamp(14px,3.2vw,56px);bottom:clamp(12px,3vw,48px);background:rgba(0,0,0,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:0;border-radius:999px;color:#fff;font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:7px 11px}
@@ -857,7 +858,7 @@ function go(){var f=null;try{f=localStorage.getItem('alr-admin')}catch(e){}if(f)
 if(!window.claude)return;window.claude.use('user').then(u=>u&&u.canEdit()).then(ok=>{if(ok){show();try{localStorage.setItem('alr-admin','1')}catch(e){}}}).catch(()=>{})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 </script>
-<script src="js/i18n.js?v=8"></script>
+<script src="js/i18n.js?v=9"></script>
 <script src="js/meteo.js?v=7"></script>
 </head>
 <body>
@@ -882,7 +883,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 <header class="hero" id="top">
   <img class="poster" src="media/hero-hd-poster.jpg" alt="">
   <video id="v" poster="media/hero-hd-poster.jpg" muted loop playsinline preload="auto" aria-label="Un rider en pumpfoil glisse au ras de l'eau verte du lac de la Terrasse, face à la Dent de Crolles"></video>
-  <h1 class="mark"><img src="media/logo-alr-blanc.svg" alt="Alpine Lake Riders" width="2869" height="1699"></h1>
+  <h1 class="mark"><img src="media/logo-alr-blanc.svg" alt="" width="2869" height="1699"><span class="sr">Alpine Lake Riders, association de pumpfoil des lacs alpins</span></h1>
   <button class="vbtn" id="vb" type="button">Pause</button>
 </header>
 <div class="lake-temp" id="lake-temp-top" hidden><div class="wrap">
@@ -920,7 +921,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 <main>
 <div class="wrap" id="infos"><div class="ann" id="ann" hidden aria-label="Infos du spot"></div></div>
 <section id="asso"><div class="wrap">
-  <p class="label" style="margin-bottom:28px">L'association</p>
+  <p class="label" style="margin-bottom:28px">L'association Alpine Lake Riders</p>
   <h2 class="statement" data-k="slogan">Pump, vole, recommence.</h2>
   <p class="sub" data-k="accroche">L'association des riders de pumpfoil des lacs alpins : Isère, Savoie, Haute-Savoie.</p>
   <div class="stats">
@@ -938,8 +939,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 
 <div aria-label="Photos des sessions">
   <div class="strip" id="strip">
-    <img src="media/session-aerien.jpg" alt="Vue de drone du ponton et des riders sur le lac">
-    <img class="tall" src="media/riders-ponton.jpg" alt="Riders en combinaison sur le ponton, foils à la main">
+    <img src="media/session-aerien.jpg" alt="Vue de drone du ponton et des riders d'Alpine Lake Riders sur le lac">
+    <img class="tall" src="media/riders-ponton.jpg" alt="Riders d'Alpine Lake Riders en combinaison sur le ponton, foils à la main">
     <img src="media/aerien-ponton.jpg" alt="Le ponton en L vu du ciel pendant une session">
     <img class="tall" src="media/depart-ponton.jpg" alt="Départ en dockstart depuis le ponton">
     <img src="media/lac-vert.jpg" alt="L'eau verte du lac et le ponton">
@@ -992,7 +993,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 
 <section id="apero" style="padding-top:0"><div class="wrap">
   <div class="apero">
-    <div class="ap-fig" id="ap-fig"><div class="ap-car" id="ap-car" aria-roledescription="carrousel" aria-label="Photos des Apéros Pumpfoil"><img class="on" src="media/briefing.jpg" alt="Riders réunis sur le ponton avant la session"></div><div class="ap-bar" id="ap-bar" hidden></div></div>
+    <div class="ap-fig" id="ap-fig"><div class="ap-car" id="ap-car" aria-roledescription="carrousel" aria-label="Photos des Apéros Pumpfoil"><img class="on" src="media/briefing.jpg" alt="Riders d'Alpine Lake Riders réunis sur le ponton avant la session"></div><div class="ap-bar" id="ap-bar" hidden></div></div>
     <div>
       <p class="label" style="margin-bottom:24px">Le rendez-vous</p>
       <h2>Apéro Pumpfoil</h2>
@@ -2269,7 +2270,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.50';
+  const SITE_VERSION='1.51';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
