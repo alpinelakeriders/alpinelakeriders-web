@@ -405,9 +405,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tiers div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:18px;border-bottom:1px solid var(--line)}
 .tiers b{font-weight:500;font-size:18px}
 .tiers span{color:var(--muted);font-size:14px}
+.tiers .early{color:var(--lake)}
 .tiers em{font-style:normal;font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}
 .ha{margin-top:28px;padding:22px;border:1px dashed var(--line);border-radius:4px;display:grid;gap:8px}
 .ha p{color:var(--muted);font-size:14px}
+.ha-on{display:grid;gap:14px;justify-items:start}.ha-on[hidden]{display:none}
 form{display:grid;gap:26px;align-content:start}
 .row2{display:grid;gap:26px;grid-template-columns:1fr 1fr}
 @media (max-width:560px){.row2{grid-template-columns:1fr}}
@@ -1335,11 +1337,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <p class="label" style="margin-bottom:24px">Adhésion 2027</p>
       <h2>Rejoindre les riders</h2>
       <div class="tiers">
-        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span></span><em data-k="prixRider">XX € / an</em></div>
-        <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span></span><em data-k="prixFamille">XX € / an</em></div>
+        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span><span id="rider-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an</span></span></span><em data-k="prixRider">48 € / an</em></div>
+        <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span><span id="famille-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 88 € / an</span></span></span><em data-k="prixFamille">88 € / an</em></div>
         <div><span><b>Découverte</b><br><span>Une session accompagnée</span></span><em data-k="prixDecouverte">XX €</em></div>
       </div>
-      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p>Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p></div>
+      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait">Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
+        <div id="ha-on" class="ha-on" hidden><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
+          <a class="pill ink" id="ha-btn" href="#" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
     </div>
     <form id="pf" novalidate>
       <div><p class="label" style="margin-bottom:12px">En attendant</p><p style="font-size:20px;letter-spacing:-.02em">Inscrivez-vous, on vous recontacte à l'ouverture des adhésions.</p></div>
@@ -1650,6 +1654,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         <label class="f"><span class="label">Tarif Rider</span><input id="t-prixRider"></label>
         <label class="f"><span class="label">Tarif Famille</span><input id="t-prixFamille"></label>
         <label class="f"><span class="label">Tarif Découverte</span><input id="t-prixDecouverte"></label>
+        <label class="f full"><span class="label">Lien du formulaire d'adhésion HelloAsso</span><input id="t-helloasso" type="url" placeholder="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/…" spellcheck="false"><small class="hint">Collez ici l'adresse du formulaire d'adhésion HelloAsso : le bouton « Payer ma cotisation » apparaît dans la rubrique Adhérer. Laisser vide pour le masquer.</small></label>
         <p class="full adm-sub">Nous contacter</p>
         <label class="f"><span class="label">E-mail de contact</span><input id="t-contactEmail" type="email" placeholder="alpinelakeriders@gmail.com"></label>
         <label class="f"><span class="label">Numéro WhatsApp (non affiché)</span><input id="t-contactTel" type="tel" placeholder="06 73 19 37 23"></label>
@@ -1775,7 +1780,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   const L=window.ALR_L||((fr,en)=>fr); // version anglaise : voir js/i18n.js
   const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
   const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-  const TEXT_KEYS=['slogan','accroche','partage','mission','p1','p2','p3','prog1','prog2','prog3','debIntro','deb1','deb2','deb3','deb4','deb5','deb6','debLien','contactEmail','contactTel','seoTitle','seoDesc','seoKeywords','siteName','gsc','shareTitle','shareImage','shareAlt','inscrits','nbAperos','ride','apero','dernier','prochain','spot','prixRider','prixFamille','prixDecouverte','gaId','socInsta','socFb','socWa'];
+  const TEXT_KEYS=['slogan','accroche','partage','mission','p1','p2','p3','prog1','prog2','prog3','debIntro','deb1','deb2','deb3','deb4','deb5','deb6','debLien','contactEmail','contactTel','seoTitle','seoDesc','seoKeywords','siteName','gsc','shareTitle','shareImage','shareAlt','inscrits','nbAperos','ride','apero','dernier','prochain','spot','prixRider','prixFamille','prixDecouverte','gaId','socInsta','socFb','socWa','helloasso'];
   let db=null,user=null,assets=null,myId=null,sorties=[],contenu={},annonces=[],presences=[],photos=null;
 
   // ---------- Vidéo ----------
@@ -2051,6 +2056,15 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       c.append(sm);list.append(c)});
     list.hidden=!items.length;all.hidden=items.length<=6}
   $('av-all').addEventListener('click',e=>{$('av-list').querySelectorAll('.av-card[hidden]').forEach(c=>c.hidden=false);e.currentTarget.hidden=true});
+  // Tarifs de lancement jusqu'au 31/01/2027 inclus (heure de Paris) : Rider 38 € puis 48 €, Famille 74 € puis 88 €.
+  // Après, tarif de l'admin (tarif normal si vide ou « XX »).
+  function riderPrice(){
+    const early=Date.now()<Date.parse('2027-02-01T00:00:00+01:00');
+    [['prixRider','rider-early','38','48'],['prixFamille','famille-early','74','88']].forEach(([k,id,lanc,norm])=>{
+      const pr=document.querySelector('[data-k="'+k+'"]');
+      if(pr){if(early)pr.textContent=lanc+' € / an';else if(/XX/.test(pr.textContent))pr.textContent=norm+' € / an'}
+      $(id).hidden=!early})}
+  riderPrice();
   function applyTexts(){
     document.querySelectorAll('[data-k]').forEach(el=>{
       const val=contenu[el.dataset.k];
@@ -2061,6 +2075,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     document.querySelectorAll('[data-soc]').forEach(a=>{const k=a.dataset.soc,v=typeof contenu[k]==='string'?contenu[k].trim():null;
       const u=v===null?(SOC_DEF[k]||''):v;
       if(/^https:\/\//.test(u)){a.href=u;a.hidden=false}else a.hidden=true});
+    riderPrice();
+    // Adhésion : bouton HelloAsso dès qu'un lien helloasso.com est saisi dans l'admin
+    const ha=(typeof contenu.helloasso==='string'?contenu.helloasso:'').trim();
+    const haOk=/^https:\/\/(www\.)?helloasso\.com\//.test(ha);
+    if(haOk)$('ha-btn').href=ha;$('ha-on').hidden=!haOk;$('ha-wait').hidden=haOk;
     const lien=(contenu.debLien||'').trim();
     if(/^https:\/\//.test(lien))$('deb-blog').href=lien;
     // Référencement : on aligne aussi les balises de la page (le serveur le fait déjà pour Google)
@@ -2270,7 +2289,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.51';
+  const SITE_VERSION='1.55';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
