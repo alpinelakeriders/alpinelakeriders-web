@@ -2056,11 +2056,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       c.append(sm);list.append(c)});
     list.hidden=!items.length;all.hidden=items.length<=6}
   $('av-all').addEventListener('click',e=>{$('av-list').querySelectorAll('.av-card[hidden]').forEach(c=>c.hidden=false);e.currentTarget.hidden=true});
-  // Tarifs de lancement jusqu'au 31/01/2027 inclus (heure de Paris) : Rider 38 € puis 48 €, Famille 78 € puis 88 €.
+  // Tarifs de lancement jusqu'au 31/01/2027 inclus (heure de Paris) : Rider 38 € puis 48 €, Famille 74 € puis 88 €.
   // Après, tarif de l'admin (tarif normal si vide ou « XX »).
   function riderPrice(){
     const early=Date.now()<Date.parse('2027-02-01T00:00:00+01:00');
-    [['prixRider','rider-early','38','48'],['prixFamille','famille-early','78','88']].forEach(([k,id,lanc,norm])=>{
+    [['prixRider','rider-early','38','48'],['prixFamille','famille-early','74','88']].forEach(([k,id,lanc,norm])=>{
       const pr=document.querySelector('[data-k="'+k+'"]');
       if(pr){if(early)pr.textContent=lanc+' € / an';else if(/XX/.test(pr.textContent))pr.textContent=norm+' € / an'}
       $(id).hidden=!early})}
@@ -2289,7 +2289,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.54';
+  const SITE_VERSION='1.55';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
