@@ -190,7 +190,7 @@
     // Adhésion
     'Adhésion 2027':'Membership 2027','Rejoindre les riders':'Join the riders',
     'Rider':'Rider',"Sessions, apéros, vie de l'asso":'Sessions, apéros, club life','Famille':'Family',"Jusqu'à 4 personnes du foyer":'Up to 4 people in the household',
-    'Découverte':'Discovery','Une session accompagnée':'One guided session',
+    'Découverte':'Discovery','Une session accompagnée':'One guided session','5 € avec votre matériel, 10 € avec le matériel prêté':'€5 with your own gear, €10 with gear provided',
     "Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.":'Membership payment will appear here as soon as the HelloAsso campaign is set up.',
     'Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.':'Secure card payment on HelloAsso, the French platform for non-profits. You receive your receipt by email.',
     'Payer ma cotisation 2027 ↗':'Pay my 2027 membership ↗',

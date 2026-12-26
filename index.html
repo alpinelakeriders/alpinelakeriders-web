@@ -1339,7 +1339,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <div class="tiers">
         <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span><span id="rider-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an</span></span></span><em data-k="prixRider">48 € / an</em></div>
         <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span><span id="famille-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 88 € / an</span></span></span><em data-k="prixFamille">88 € / an</em></div>
-        <div><span><b>Découverte</b><br><span>Une session accompagnée</span></span><em data-k="prixDecouverte">XX €</em></div>
+        <div><span><b>Découverte</b><br><span>Une session accompagnée</span><br><span>5 € avec votre matériel, 10 € avec le matériel prêté</span></span><em data-k="prixDecouverte">5 € / 10 €</em></div>
       </div>
       <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait">Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
         <div id="ha-on" class="ha-on" hidden><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
@@ -2063,7 +2063,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     [['prixRider','rider-early','38','48'],['prixFamille','famille-early','74','88']].forEach(([k,id,lanc,norm])=>{
       const pr=document.querySelector('[data-k="'+k+'"]');
       if(pr){if(early)pr.textContent=lanc+' € / an';else if(/XX/.test(pr.textContent))pr.textContent=norm+' € / an'}
-      $(id).hidden=!early})}
+      $(id).hidden=!early});
+    const dc=document.querySelector('[data-k="prixDecouverte"]');if(dc&&/XX/.test(dc.textContent))dc.textContent='5 € / 10 €'}
   riderPrice();
   function applyTexts(){
     document.querySelectorAll('[data-k]').forEach(el=>{
@@ -2289,7 +2290,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.55';
+  const SITE_VERSION='1.56';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
