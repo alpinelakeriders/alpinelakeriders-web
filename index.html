@@ -405,6 +405,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tiers div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:18px;border-bottom:1px solid var(--line)}
 .tiers b{font-weight:500;font-size:18px}
 .tiers span{color:var(--muted);font-size:14px}
+.tiers .early{color:var(--lake)}
 .tiers em{font-style:normal;font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}
 .ha{margin-top:28px;padding:22px;border:1px dashed var(--line);border-radius:4px;display:grid;gap:8px}
 .ha p{color:var(--muted);font-size:14px}
@@ -1336,7 +1337,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <p class="label" style="margin-bottom:24px">Adhésion 2027</p>
       <h2>Rejoindre les riders</h2>
       <div class="tiers">
-        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span></span><em data-k="prixRider">XX € / an</em></div>
+        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span><span id="rider-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an</span></span></span><em data-k="prixRider">48 € / an</em></div>
         <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span></span><em data-k="prixFamille">XX € / an</em></div>
         <div><span><b>Découverte</b><br><span>Une session accompagnée</span></span><em data-k="prixDecouverte">XX €</em></div>
       </div>
@@ -2055,6 +2056,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       c.append(sm);list.append(c)});
     list.hidden=!items.length;all.hidden=items.length<=6}
   $('av-all').addEventListener('click',e=>{$('av-list').querySelectorAll('.av-card[hidden]').forEach(c=>c.hidden=false);e.currentTarget.hidden=true});
+  // Tarif Rider : 38 € jusqu'au 31/01/2027 inclus (heure de Paris), puis tarif de l'admin (48 € si vide ou « XX »)
+  function riderPrice(){
+    const pr=document.querySelector('[data-k="prixRider"]'),early=Date.now()<Date.parse('2027-02-01T00:00:00+01:00');
+    if(pr){if(early)pr.textContent='38 € / an';else if(/XX/.test(pr.textContent))pr.textContent='48 € / an'}
+    $('rider-early').hidden=!early}
+  riderPrice();
   function applyTexts(){
     document.querySelectorAll('[data-k]').forEach(el=>{
       const val=contenu[el.dataset.k];
@@ -2065,6 +2072,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     document.querySelectorAll('[data-soc]').forEach(a=>{const k=a.dataset.soc,v=typeof contenu[k]==='string'?contenu[k].trim():null;
       const u=v===null?(SOC_DEF[k]||''):v;
       if(/^https:\/\//.test(u)){a.href=u;a.hidden=false}else a.hidden=true});
+    riderPrice();
     // Adhésion : bouton HelloAsso dès qu'un lien helloasso.com est saisi dans l'admin
     const ha=(typeof contenu.helloasso==='string'?contenu.helloasso:'').trim();
     const haOk=/^https:\/\/(www\.)?helloasso\.com\//.test(ha);
@@ -2278,7 +2286,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.52';
+  const SITE_VERSION='1.53';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}

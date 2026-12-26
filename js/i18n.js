@@ -194,6 +194,7 @@
     "Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.":'Membership payment will appear here as soon as the HelloAsso campaign is set up.',
     'Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.':'Secure card payment on HelloAsso, the French platform for non-profits. You receive your receipt by email.',
     'Payer ma cotisation 2027 ↗':'Pay my 2027 membership ↗',
+    "Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an":'Launch price until 31 January 2027, then €48 / year',
     'En attendant':'In the meantime',"Inscrivez-vous, on vous recontacte à l'ouverture des adhésions.":"Sign up and we'll get back to you when membership opens.",
     'E-mail':'Email','Téléphone':'Phone','Niveau':'Level','Débutant':'Beginner','Intermédiaire':'Intermediate','Avancé':'Advanced',
     "M'inscrire":'Sign me up','Groupe WhatsApp Alpine Lake PumpFoil Riders':'Alpine Lake PumpFoil Riders WhatsApp group',
