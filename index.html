@@ -669,6 +669,9 @@ button.link{background:none;border:0;padding:0;font:inherit;color:inherit;cursor
 .mb-table .c-niv,.mb-table .c-src{width:12%}
 @media (max-width:900px){.mb-table .c-niv,.mb-table .c-src,.mb-table .c-tel{display:none}}
 @media (max-width:620px){.mb-table .c-mail{display:none}}
+.mb-carte{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);display:grid;gap:8px;font-size:13px}
+.mb-carte input{width:100%;font:12px var(--mono,monospace);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
+.mb-carte .acts{display:flex;flex-wrap:wrap;gap:6px}
 .mb-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;min-width:0;align-content:start}
 .mb-card .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .mb-card b{font-size:16px;font-weight:600}
@@ -2407,7 +2410,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.60';
+  const SITE_VERSION='1.61';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -3812,7 +3815,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       const map=new Map();
       qm.docs.forEach(d=>{const r=d.data();map.set(mkey(r.nom,r.prenom,r.email),Object.assign({_col:'membres',_id:d.id,source:'Import'},r))});
       qi.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);
-        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
+        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',numero2027:r.numero2027||(map.get(k)||{}).numero2027||0,adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
         map.set(k,Object.assign({},map.get(k)||{},row))});
       membres=[...map.values()].sort((a,b)=>norm(a.nom).localeCompare(norm(b.nom))||norm(a.prenom).localeCompare(norm(b.prenom)));
       renderMembres();refreshCount();
@@ -3828,6 +3831,36 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   async function setAdh(m,v,el){el.disabled=true;
     try{await db.doc(m._col+'/'+m._id).update({adhesion2027:v});m.adhesion2027=v;renderMembres()}catch(e){el.checked=!v;say($('mb-msg'),'Mise à jour refusée.','err')}
     el.disabled=false}
+  // Carte d'adhérent (Apple Wallet / Google Wallet) : numéro attribué une fois, puis lien personnel signé par le site
+  function carteBtn(m){
+    const wrap=document.createElement('div');
+    const b=document.createElement('button');b.type='button';b.className='pill line small';b.textContent='Carte 2027';b.style.marginTop='6px';
+    b.addEventListener('click',async()=>{
+      if(wrap.querySelector('.mb-carte')){wrap.querySelector('.mb-carte').remove();return}
+      b.disabled=true;b.textContent='Création…';
+      try{
+        let no=Number(m.numero2027)||0;
+        if(!no){no=Math.max(0,...membres.map(x=>Number(x.numero2027)||0))+1;await db.doc(m._col+'/'+m._id).update({numero2027:no});m.numero2027=no}
+        const t=user&&user.token?await user.token():'';
+        const r=await fetch('/api/carte/lien',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({p:cap(m.prenom),n:cap(m.nom),no,f:/famille/i.test(m.formule||'')?'Famille':'Rider',s:2027})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.url)throw new Error(d.error||('erreur '+r.status));
+        const box=document.createElement('div');box.className='mb-carte';
+        const inp=document.createElement('input');inp.readOnly=true;inp.value=d.url;inp.addEventListener('focus',()=>inp.select());
+        const info=document.createElement('div');info.textContent='Carte N° '+String(no).padStart(3,'0')+(d.apple||d.google?'':' · Apple et Google Wallet pas encore activés : la carte s\'affiche déjà sur la page du lien.');
+        const msg='Salut '+cap(m.prenom||'')+' ! Voici ta carte d\'adhérent Alpine Lake Riders 2027 🤙\n'+d.url+'\nOuvre le lien sur ton téléphone et touche « Ajouter à Apple Wallet » ou « Ajouter à Google Wallet ».';
+        const acts=document.createElement('div');acts.className='acts';
+        const cp=document.createElement('button');cp.type='button';cp.className='pill line small';cp.textContent='Copier le lien';
+        cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(d.url);cp.textContent='Copié ✓'}catch(e){inp.select()}});
+        let tel=String(m.tel||'').replace(/[^\d+]/g,'');if(/^0\d{9}$/.test(tel))tel='33'+tel.slice(1);tel=tel.replace(/^\+/,'');
+        const wa=document.createElement('a');wa.className='pill line small';wa.target='_blank';wa.rel='noopener';wa.textContent='WhatsApp';wa.href='https://wa.me/'+(tel.length>=10?tel:'')+'?text='+encodeURIComponent(msg);
+        acts.append(cp,wa);
+        if(m.email){const em=document.createElement('a');em.className='pill line small';em.textContent='E-mail';em.href='mailto:'+m.email+'?subject='+encodeURIComponent('Ta carte d\'adhérent Alpine Lake Riders 2027')+'&body='+encodeURIComponent(msg);acts.append(em)}
+        const vo=document.createElement('a');vo.className='pill line small';vo.target='_blank';vo.rel='noopener';vo.textContent='Voir la carte';vo.href=d.url;acts.append(vo);
+        box.append(info,inp,acts);wrap.append(box);
+      }catch(e){say($('mb-msg'),'Carte impossible à créer : '+e.message,'err')}
+      b.disabled=false;b.textContent='Carte 2027'});
+    wrap.prepend(b);return wrap}
   function renderListe(box,list){
     const t=document.createElement('table');t.className='mb-table';
     t.innerHTML='<thead><tr><th class="c-adh">Adhérent 2027</th><th>Nom</th><th class="c-mail">Contact</th><th class="c-tel">Téléphone</th><th class="c-niv">Niveau</th><th>Adhésion</th><th class="c-src">Source</th><th class="c-del"></th></tr></thead>';
@@ -3849,6 +3882,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         if(m.statut!=='payé'){const ok=document.createElement('button');ok.type='button';ok.className='pill line small';ok.textContent='Virement reçu';ok.style.marginTop='6px';
           ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',adhesion2027:true,paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});cf.append(ok)}}
       else cf.textContent=m.adhesion2027?'Adhérent 2027':'';
+      if(m.adhesion2027)cf.append(carteBtn(m));
       td('c-src').textContent=[m.source,m.date].filter(Boolean).join(' · ');
       const cd=td('c-del');const del=document.createElement('button');del.type='button';del.className='pill line small';del.textContent='Supprimer';let armed=false;
       del.addEventListener('click',async()=>{if(!armed){armed=true;del.textContent='Confirmer';setTimeout(()=>{armed=false;del.textContent='Supprimer'},4000);return}
@@ -3889,6 +3923,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         c.append(x)}
       const src=[m.date?('Inscrit le '+m.date):'',m.source||''].filter(Boolean).join(' · ');
       if(src){const x=document.createElement('div');x.className='meta';x.style.fontSize='12px';x.textContent=src;c.append(x)}
+      if(m.adhesion2027)c.append(carteBtn(m));
       grid.append(c);
     });
     box.textContent='';box.append(grid);
