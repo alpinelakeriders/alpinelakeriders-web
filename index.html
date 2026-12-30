@@ -1341,9 +1341,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span><span id="famille-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 88 € / an</span></span></span><em data-k="prixFamille">88 € / an</em></div>
         <div><span><b>Découverte</b><br><span>Une session accompagnée</span><br><span>5 € avec votre matériel, 10 € avec le matériel prêté</span></span><em data-k="prixDecouverte">5 € / 10 €</em></div>
       </div>
-      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait">Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
-        <div id="ha-on" class="ha-on" hidden><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
-          <a class="pill ink" id="ha-btn" href="#" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
+      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait" hidden>Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
+        <div id="ha-on" class="ha-on"><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
+          <a class="pill ink" id="ha-btn" href="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/adhesion-2027-alpine-lake-riders" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
     </div>
     <form id="pf" novalidate>
       <div><p class="label" style="margin-bottom:12px">En attendant</p><p style="font-size:20px;letter-spacing:-.02em">Inscrivez-vous, on vous recontacte à l'ouverture des adhésions.</p></div>
@@ -1654,7 +1654,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         <label class="f"><span class="label">Tarif Rider</span><input id="t-prixRider"></label>
         <label class="f"><span class="label">Tarif Famille</span><input id="t-prixFamille"></label>
         <label class="f"><span class="label">Tarif Découverte</span><input id="t-prixDecouverte"></label>
-        <label class="f full"><span class="label">Lien du formulaire d'adhésion HelloAsso</span><input id="t-helloasso" type="url" placeholder="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/…" spellcheck="false"><small class="hint">Collez ici l'adresse du formulaire d'adhésion HelloAsso : le bouton « Payer ma cotisation » apparaît dans la rubrique Adhérer. Laisser vide pour le masquer.</small></label>
+        <label class="f full"><span class="label">Lien du formulaire d'adhésion HelloAsso</span><input id="t-helloasso" type="url" placeholder="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/…" spellcheck="false"><small class="hint">Collez ici l'adresse du formulaire d'adhésion HelloAsso : le bouton « Payer ma cotisation » apparaît dans la rubrique Adhérer. Laisser vide pour utiliser la campagne Adhésion 2027.</small></label>
         <p class="full adm-sub">Nous contacter</p>
         <label class="f"><span class="label">E-mail de contact</span><input id="t-contactEmail" type="email" placeholder="alpinelakeriders@gmail.com"></label>
         <label class="f"><span class="label">Numéro WhatsApp (non affiché)</span><input id="t-contactTel" type="tel" placeholder="06 73 19 37 23"></label>
@@ -2078,9 +2078,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       if(/^https:\/\//.test(u)){a.href=u;a.hidden=false}else a.hidden=true});
     riderPrice();
     // Adhésion : bouton HelloAsso dès qu'un lien helloasso.com est saisi dans l'admin
+    // Lien par défaut = campagne Adhésion 2027 ; un lien helloasso.com saisi dans l'admin le remplace
     const ha=(typeof contenu.helloasso==='string'?contenu.helloasso:'').trim();
-    const haOk=/^https:\/\/(www\.)?helloasso\.com\//.test(ha);
-    if(haOk)$('ha-btn').href=ha;$('ha-on').hidden=!haOk;$('ha-wait').hidden=haOk;
+    if(/^https:\/\/(www\.)?helloasso\.com\//.test(ha))$('ha-btn').href=ha;
     const lien=(contenu.debLien||'').trim();
     if(/^https:\/\//.test(lien))$('deb-blog').href=lien;
     // Référencement : on aligne aussi les balises de la page (le serveur le fait déjà pour Google)
@@ -2290,7 +2290,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.56';
+  const SITE_VERSION='1.57';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
