@@ -3811,12 +3811,17 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   async function loadInscriptions(){
     const box=$('insc');
     try{
-      const [qi,qm]=await Promise.all([db.collection('inscriptions').get(),db.collection('membres').get()]);
+      const [qi,qm,qa]=await Promise.all([db.collection('inscriptions').get(),db.collection('membres').get(),db.collection('adhesions').get().catch(()=>({docs:[]}))]);
       const map=new Map();
       qm.docs.forEach(d=>{const r=d.data();map.set(mkey(r.nom,r.prenom,r.email),Object.assign({_col:'membres',_id:d.id,source:'Import'},r))});
       qi.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);
         const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',numero2027:r.numero2027||(map.get(k)||{}).numero2027||0,adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
         map.set(k,Object.assign({},map.get(k)||{},row))});
+      // Adhésions payées sur HelloAsso (reçues automatiquement) : cochent la personne correspondante, ou l'ajoutent
+      qa.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);const prev=map.get(k);
+        const ha={ha:true,adhesion2027:r.adhesion2027!==false,formule:r.formule||'',montant:r.montant||'',paiement:'helloasso',reference:r.reference||'',statut:r.statut||'payé',foyer:r.foyer||(prev&&prev.foyer)||''};
+        if(prev)map.set(k,Object.assign({},prev,ha,{tel:prev.tel||r.tel,email:prev.email||r.email,niveau:prev.niveau||r.niveau}));
+        else map.set(k,Object.assign({_col:'adhesions',_id:d.id,source:'HelloAsso',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau},ha))});
       membres=[...map.values()].sort((a,b)=>norm(a.nom).localeCompare(norm(b.nom))||norm(a.prenom).localeCompare(norm(b.prenom)));
       renderMembres();refreshCount();
     }catch(e){box.innerHTML='<p class="msg err">Liste indisponible ('+(e&&e.code||'erreur')+').</p>'}
@@ -3881,6 +3886,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         const x=document.createElement('span');x.className='sub';x.textContent=(m.reference||'')+' · '+(m.statut||'');cf.append(x);
         if(m.statut!=='payé'){const ok=document.createElement('button');ok.type='button';ok.className='pill line small';ok.textContent='Virement reçu';ok.style.marginTop='6px';
           ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',adhesion2027:true,paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});cf.append(ok)}}
+      else if(m.paiement==='helloasso'){cf.textContent='HelloAsso '+(m.formule||'')+(m.montant?' '+m.montant+' €':'');const x=document.createElement('span');x.className='sub';x.textContent=(m.reference||'')+' · payé';cf.append(x)}
       else cf.textContent=m.adhesion2027?'Adhérent 2027':'';
       if(m.adhesion2027)cf.append(carteBtn(m));
       td('c-src').textContent=[m.source,m.date].filter(Boolean).join(' · ');
