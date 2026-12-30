@@ -1,4 +1,4 @@
-import { readToken, appleReady, passJson, buildPkpass, PASS_IMAGES, numero } from '../../../lib/carte.js';
+import { readToken, appleReady, passJson, buildPkpass, PASS_IMAGES, imageFile, numero } from '../../../lib/carte.js';
 // Télécharge la carte au format Apple Wallet (.pkpass)
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
   try {
     const files = { 'pass.json': new TextEncoder().encode(JSON.stringify(passJson(env, c, t))) };
     for (const name of PASS_IMAGES) {
-      const r = await env.ASSETS.fetch(new URL('/media/wallet/' + name, url.origin));
+      const r = await env.ASSETS.fetch(new URL('/media/wallet/' + imageFile(env, name), url.origin));
       if (r.ok) files[name] = new Uint8Array(await r.arrayBuffer());
     }
     const body = await buildPkpass(env, files);

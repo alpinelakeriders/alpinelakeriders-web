@@ -31,21 +31,21 @@
   .etat i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
   .etat.ok i{background:var(--ok)} .etat.bad i{background:var(--bad)}
   /* La carte */
-  .card{width:100%;max-width:380px;border-radius:18px;background:var(--ink);color:#fff;overflow:hidden;box-shadow:0 18px 40px -18px rgba(13,17,17,.55)}
+  .card{--cbg:#14284B;--cfg:#fff;--clab:#FFC20E;width:100%;max-width:380px;border-radius:18px;background:var(--cbg);color:var(--cfg);overflow:hidden;box-shadow:0 18px 40px -18px rgba(13,17,17,.55)}
   .card .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 12px}
   .card .hd img{width:34px;height:34px}
   .card .hd b{font-size:17px;font-weight:600;flex:1;letter-spacing:-.01em}
-  .card .hd span{text-align:right;font-size:10px;letter-spacing:.06em;color:var(--lac2);font-weight:600;line-height:1.2}
-  .card .hd span em{display:block;font-style:normal;color:#fff;font-size:19px;letter-spacing:0;font-weight:600}
+  .card .hd span{text-align:right;font-size:10px;letter-spacing:.06em;color:var(--clab);font-weight:600;line-height:1.2}
+  .card .hd span em{display:block;font-style:normal;color:var(--cfg);font-size:19px;letter-spacing:0;font-weight:600}
   .card .strip{display:block;width:100%;aspect-ratio:375/123;object-fit:cover}
   .card .row{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 0}
   .card .row:last-of-type{padding-bottom:16px}
-  .card label{display:block;font-size:10px;letter-spacing:.06em;color:var(--lac2);font-weight:600;margin-bottom:2px}
+  .card label{display:block;font-size:10px;letter-spacing:.06em;color:var(--clab);font-weight:600;margin-bottom:2px}
   .card .v{font-size:17px;font-weight:500}
   .card .r{text-align:right}
   .card .qr{background:#fff;margin:4px auto 18px;width:150px;height:150px;border-radius:10px;padding:10px;display:grid;place-items:center}
   .card .qr canvas,.card .qr img{width:130px;height:130px;image-rendering:pixelated}
-  .card .alt{text-align:center;font:500 12px 'Geist Mono',monospace;color:#b9c4c4;margin:-10px 0 18px}
+  .card .alt{text-align:center;font:500 12px 'Geist Mono',monospace;color:var(--cfg);opacity:.75;margin:-10px 0 18px}
   .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;margin:0 0 22px}
   .wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:12px;background:#000;color:#fff;text-decoration:none;font-weight:600;font-size:16px;border:0}
   .wbtn svg{width:22px;height:22px;flex:none}
@@ -72,7 +72,7 @@
   <p class="note" id="note"></p>
 </div>
 <div class="card" id="card" hidden>
-  <div class="hd"><img src="/media/wallet/logo@3x.png" alt=""><b>Alpine Lake Riders</b><span>ADHÉRENT<em id="c-s">2027</em></span></div>
+  <div class="hd"><img id="c-logo" src="/media/wallet/logo@3x.png" alt=""><b>Alpine Lake Riders</b><span>ADHÉRENT<em id="c-s">2027</em></span></div>
   <img class="strip" src="/media/wallet/strip@2x.png" alt="Ponton du lac de la Terrasse">
   <div class="row"><div><label>MEMBRE</label><div class="v" id="c-nom"></div></div><div class="r"><label>N°</label><div class="v" id="c-no"></div></div></div>
   <div class="row"><div><label>AUTORISÉ</label><div class="v">Pumpfoil · Lac de la Terrasse</div></div><div class="r"><label>VALABLE JUSQU'AU</label><div class="v" id="c-fin"></div></div></div>
@@ -90,6 +90,11 @@
   const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
   const android=/Android/.test(navigator.userAgent);
   function etat(ok,txt){const e=$('etat');e.className='etat '+(ok?'ok':'bad');$('etat-i').textContent=ok?'✓':'!';$('etat-t').textContent=txt}
+  // Coloris de démonstration (les vraies cartes reçoivent la couleur réglée sur le site)
+  const DEMO={'orange':['#F26B1D','#FFFFFF','#0D1111','blanc'],'rouge':['#D7262E','#FFFFFF','#FFD5D2','blanc'],'jaune':['#FFC20E','#0D1111','#6A4B00','noir'],'bleu-glacier':['#3FA9F5','#0D1111','#FFFFFF','noir'],'bleu-nuit':['#14284B','#FFFFFF','#FFC20E','blanc'],'violet':['#6B3FA0','#FFFFFF','#FFC20E','blanc'],'rose':['#FF3E8A','#FFFFFF','#0D1111','blanc'],'vert-sapin':['#1F5D3A','#FFFFFF','#FFC20E','blanc'],'blanc-orange':['#FFFFFF','#0D1111','#F26B1D','noir'],'noir':['#0D1111','#FFFFFF','#4FB3B0','blanc']};
+  function paint(th){if(!th)return;const k=$('card').style;k.setProperty('--cbg',th.bg);k.setProperty('--cfg',th.fg);k.setProperty('--clab',th.label);
+    if(th.bg.toUpperCase()==='#FFFFFF')$('card').style.boxShadow='0 0 0 1px #d6dddd,0 18px 40px -18px rgba(13,17,17,.35)';
+    $('c-logo').src='/media/wallet/'+(th.logo==='noir'?'logo-noir':'logo')+'@3x.png'}
   function show(c,valide,apple,google,demo){
     const no=String(c.no).padStart(3,'0');
     $('c-s').textContent=c.s;$('c-nom').textContent=[c.p,(c.n||'').toUpperCase()].filter(Boolean).join(' ');
@@ -109,11 +114,11 @@
     $('note').textContent=demo?'Les boutons s\'activent sur les vraies cartes.':(!apple&&!google)?'L\'ajout au téléphone arrive très bientôt. En attendant, garde ce lien : la carte s\'affiche ici, avec son QR code.'
       :ios?'Sur iPhone, ouvre ce lien dans Safari puis touche « Ajouter » en haut à droite.':android?'Google Wallet s\'ouvre et te propose « Enregistrer ».':'Ouvre ce lien sur ton téléphone pour ajouter la carte.';
   }
-  if(q.get('demo')!==null){$('demo').hidden=false;show({p:'Camille',n:'Martin',no:42,f:'Rider',s:2027},true,true,true,true);return}
+  if(q.get('demo')!==null){$('demo').hidden=false;const d=DEMO[q.get('couleur')]||DEMO['bleu-nuit'];paint({bg:d[0],fg:d[1],label:d[2],logo:d[3]});show({p:'Camille',n:'Martin',no:42,f:'Rider',s:2027},true,true,true,true);return}
   if(!t){etat(false,'Lien incomplet : ouvre le lien reçu par message.');$('sub').hidden=true;return}
   fetch('/api/carte/verif?t='+encodeURIComponent(t)).then(r=>r.json()).then(d=>{
     if(!d.ok){etat(false,d.error==='service'?'Vérification indisponible pour l\'instant, réessaie plus tard.':'Carte non reconnue : ce lien n\'est pas une carte Alpine Lake Riders.');$('sub').hidden=true;return}
-    show(d.carte,d.valide,d.apple,d.google,false);
+    paint(d.theme);show(d.carte,d.valide,d.apple,d.google,false);
   }).catch(()=>etat(false,'Pas de connexion : réessaie dans un instant.'));
 })();
 </script>
