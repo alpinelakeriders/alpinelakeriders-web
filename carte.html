@@ -25,7 +25,7 @@
   .top img{width:28px;height:28px}
   h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-align:center}
   .sub{margin:0 0 22px;color:#4a5656;text-align:center;font-size:15px;max-width:380px}
-  .etat{display:none;align-items:center;gap:10px;border-radius:14px;padding:12px 16px;font-weight:600;font-size:16px;margin:0 0 18px;width:100%;max-width:380px}
+  .etat{display:none;align-items:center;gap:12px;border-radius:14px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.35;margin:0 0 18px;width:100%;max-width:380px}
   .etat.ok{display:flex;background:#e3f6ec;color:#11623a}
   .etat.bad{display:flex;background:#fde8e8;color:#8f1d20}
   .etat i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
@@ -75,7 +75,7 @@
   <div class="hd"><img src="/media/wallet/logo@3x.png" alt=""><b>Alpine Lake Riders</b><span>ADHÉRENT<em id="c-s">2027</em></span></div>
   <img class="strip" src="/media/wallet/strip@2x.png" alt="Ponton du lac de la Terrasse">
   <div class="row"><div><label>MEMBRE</label><div class="v" id="c-nom"></div></div><div class="r"><label>N°</label><div class="v" id="c-no"></div></div></div>
-  <div class="row"><div><label>FORMULE</label><div class="v" id="c-f"></div></div><div class="r"><label>VALABLE JUSQU'AU</label><div class="v" id="c-fin"></div></div></div>
+  <div class="row"><div><label>AUTORISÉ</label><div class="v">Pumpfoil · Lac de la Terrasse</div></div><div class="r"><label>VALABLE JUSQU'AU</label><div class="v" id="c-fin"></div></div></div>
   <div class="qr" id="qr"></div>
   <div class="alt" id="c-alt"></div>
 </div>
@@ -93,11 +93,11 @@
   function show(c,valide,apple,google,demo){
     const no=String(c.no).padStart(3,'0');
     $('c-s').textContent=c.s;$('c-nom').textContent=[c.p,(c.n||'').toUpperCase()].filter(Boolean).join(' ');
-    $('c-no').textContent=no;$('c-f').textContent=c.f;$('c-fin').textContent='31/12/'+c.s;$('c-alt').textContent='N° '+no;
+    $('c-no').textContent=no;$('c-fin').textContent='31/12/'+c.s;$('c-alt').textContent='N° '+no;
     $('card').hidden=false;
     try{if(window.qrcode){const qr=qrcode(0,'M');qr.addData(location.origin+'/carte?t='+(t||'demo'));qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(e){}
     document.title=$('c-nom').textContent+' · Carte adhérent '+c.s;
-    etat(valide,valide?('Adhérent '+c.s+' : carte valide'):('Carte '+c.s+' expirée'));
+    etat(valide,valide?($('c-nom').textContent+' est membre de l\'association, à jour de sa cotisation '+c.s+'. Pumpfoil autorisé au lac de la Terrasse.'):('Carte '+c.s+' expirée : cotisation à renouveler.'));
     $('titre').textContent='Carte adhérent '+c.s;
     const ba=$('b-apple'),bg=$('b-google');
     ba.href='/api/carte/apple?t='+encodeURIComponent(t);bg.href='/api/carte/google?t='+encodeURIComponent(t);
