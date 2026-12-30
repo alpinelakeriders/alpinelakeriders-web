@@ -381,6 +381,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .spot .label{color:rgba(255,255,255,.75);margin-bottom:16px}
 
 /* Rejoindre */
+.why{margin-bottom:88px}
+.why h2{font-size:clamp(44px,6.4vw,96px);line-height:.95}
+.why .lede{margin:40px 0 36px;max-width:58ch}
+.why-grid{display:grid;border-top:1px solid var(--line)}
+@media (min-width:700px){.why-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.why-grid{grid-template-columns:repeat(4,1fr)}}
+.why-grid div{padding:28px 28px 28px 0;display:grid;gap:10px;align-content:start;border-bottom:1px solid var(--line)}
+.why-grid .label{color:var(--lake)}
+.why-grid h3{font-size:22px}
+.why-grid p{color:var(--muted)}
+.why-force{font-size:clamp(19px,2vw,24px);line-height:1.45;max-width:58ch;margin:40px 0 14px;letter-spacing:-.01em}
+.why-soon{color:var(--muted);max-width:70ch}
 .join{display:grid;gap:72px}
 @media (min-width:980px){.join{grid-template-columns:1fr 1fr;gap:112px}}
 .join h2{font-size:clamp(44px,6.4vw,96px);line-height:.95}
@@ -922,6 +934,55 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
 
 <main>
 <div class="wrap" id="infos"><div class="ann" id="ann" hidden aria-label="Infos du spot"></div></div>
+<section id="rejoindre"><div class="wrap">
+  <div class="why">
+    <p class="label" style="margin-bottom:24px">Adhésion 2027</p>
+    <h2>Rejoindre les riders</h2>
+    <p class="lede">Rider au lac de la Terrasse, ça ne s'est pas fait tout seul. Il a fallu plus de deux ans de discussions avec les institutions locales, les associations du lac et la préfecture pour que le pumpfoil y soit autorisé. Au bout de ces deux années, c'est Alpine Lake Riders qui a obtenu l'autorisation : le plan d'eau est ouvert au pumpfoil pour les membres de l'association.</p>
+    <div class="why-grid">
+      <div><span class="label">01</span><h3>Rider sur le lac</h3><p>Seuls les adhérents peuvent pratiquer le pumpfoil au lac de la Terrasse. Votre adhésion fait de vous un membre d'Alpine Lake Riders et vous ouvre le plan d'eau.</p></div>
+      <div><span class="label">02</span><h3>Un spot qui grandit</h3><p>Nous travaillons activement à rendre le site toujours plus agréable : aménagement technique des pontons, sécurisation du spot et développement du site.</p></div>
+      <div><span class="label">03</span><h3>Votre sticker de membre</h3><p>Vous recevrez bientôt un sticker à coller sur votre planche, pour afficher votre appartenance à l'asso et repérer facilement les riders membres.</p></div>
+      <div><span class="label">04</span><h3>Apéros, événements, découvertes</h3><p>Cette année encore, on continue d'améliorer le spot et on organise des événements, des apéros pumpfoil et des journées découverte.</p></div>
+    </div>
+    <p class="why-force">Plus nous sommes nombreux, plus nous pesons dans les décisions locales pour développer le pumpfoil en Isère et dans les régions voisines. Chaque adhésion compte !</p>
+    <p class="why-soon">Bientôt : des adhésions à la journée pour profiter des installations, et des formules avec matériel prêté en partenariat avec Alpinefoil pour les journées découverte.</p>
+  </div>
+  <div class="join">
+    <div>
+      <p class="label" style="margin-bottom:8px">Tarifs</p>
+      <div class="tiers">
+        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span><span id="rider-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an</span></span></span><em data-k="prixRider">48 € / an</em></div>
+        <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span><span id="famille-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 88 € / an</span></span></span><em data-k="prixFamille">88 € / an</em></div>
+        <div><span><b>Découverte</b><br><span>Une session accompagnée</span><br><span>5 € avec votre matériel, 10 € avec le matériel prêté</span></span><em data-k="prixDecouverte">5 € / 10 €</em></div>
+      </div>
+      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait" hidden>Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
+        <div id="ha-on" class="ha-on"><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
+          <a class="pill ink" id="ha-btn" href="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/adhesion-2027-alpine-lake-riders" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
+    </div>
+    <form id="pf" novalidate>
+      <div><p class="label" style="margin-bottom:12px">Pas encore décidé ?</p><p style="font-size:20px;letter-spacing:-.02em">Laissez vos coordonnées, on vous tient au courant des sessions et des journées découverte.</p></div>
+      <div class="row2">
+        <label class="f"><span class="label">Prénom</span><input id="f-prenom" autocomplete="given-name" required></label>
+        <label class="f"><span class="label">Nom</span><input id="f-nom" autocomplete="family-name" required></label>
+      </div>
+      <div class="row2">
+        <label class="f"><span class="label">E-mail</span><input id="f-email" type="email" autocomplete="email" required></label>
+        <label class="f"><span class="label">Téléphone</span><input id="f-tel" type="tel" autocomplete="tel"></label>
+      </div>
+      <div class="f"><span class="label">Niveau</span>
+        <div class="seg" role="radiogroup" aria-label="Niveau">
+          <label><input type="radio" name="niveau" id="n1" value="Débutant" checked><span>Débutant</span></label>
+          <label><input type="radio" name="niveau" id="n2" value="Intermédiaire"><span>Intermédiaire</span></label>
+          <label><input type="radio" name="niveau" id="n3" value="Avancé"><span>Avancé</span></label>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><button class="pill ink" id="f-send" type="submit">M'inscrire</button><span class="msg" id="f-msg" role="status"></span></div>
+      <div class="wa"><span>Groupe WhatsApp Alpine Lake PumpFoil Riders</span><a class="pill line" href="https://chat.whatsapp.com/D0wUPuh0QP87qtSMwNR3xT" target="_blank" rel="noopener">Rejoindre</a></div>
+    </form>
+  </div>
+</div></section>
+
 <section id="asso"><div class="wrap">
   <p class="label" style="margin-bottom:28px">L'association Alpine Lake Riders</p>
   <h2 class="statement" data-k="slogan">Pump, vole, recommence.</h2>
@@ -1331,42 +1392,6 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   </form>
 </div></section>
 
-<section id="rejoindre"><div class="wrap">
-  <div class="join">
-    <div>
-      <p class="label" style="margin-bottom:24px">Adhésion 2027</p>
-      <h2>Rejoindre les riders</h2>
-      <div class="tiers">
-        <div><span><b>Rider</b><br><span>Sessions, apéros, vie de l'asso</span><span id="rider-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 48 € / an</span></span></span><em data-k="prixRider">48 € / an</em></div>
-        <div><span><b>Famille</b><br><span>Jusqu'à 4 personnes du foyer</span><span id="famille-early" hidden><br><span class="early">Tarif de lancement jusqu'au 31 janvier 2027, ensuite 88 € / an</span></span></span><em data-k="prixFamille">88 € / an</em></div>
-        <div><span><b>Découverte</b><br><span>Une session accompagnée</span><br><span>5 € avec votre matériel, 10 € avec le matériel prêté</span></span><em data-k="prixDecouverte">5 € / 10 €</em></div>
-      </div>
-      <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait" hidden>Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
-        <div id="ha-on" class="ha-on"><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
-          <a class="pill ink" id="ha-btn" href="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/adhesion-2027-alpine-lake-riders" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
-    </div>
-    <form id="pf" novalidate>
-      <div><p class="label" style="margin-bottom:12px">En attendant</p><p style="font-size:20px;letter-spacing:-.02em">Inscrivez-vous, on vous recontacte à l'ouverture des adhésions.</p></div>
-      <div class="row2">
-        <label class="f"><span class="label">Prénom</span><input id="f-prenom" autocomplete="given-name" required></label>
-        <label class="f"><span class="label">Nom</span><input id="f-nom" autocomplete="family-name" required></label>
-      </div>
-      <div class="row2">
-        <label class="f"><span class="label">E-mail</span><input id="f-email" type="email" autocomplete="email" required></label>
-        <label class="f"><span class="label">Téléphone</span><input id="f-tel" type="tel" autocomplete="tel"></label>
-      </div>
-      <div class="f"><span class="label">Niveau</span>
-        <div class="seg" role="radiogroup" aria-label="Niveau">
-          <label><input type="radio" name="niveau" id="n1" value="Débutant" checked><span>Débutant</span></label>
-          <label><input type="radio" name="niveau" id="n2" value="Intermédiaire"><span>Intermédiaire</span></label>
-          <label><input type="radio" name="niveau" id="n3" value="Avancé"><span>Avancé</span></label>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><button class="pill ink" id="f-send" type="submit">M'inscrire</button><span class="msg" id="f-msg" role="status"></span></div>
-      <div class="wa"><span>Groupe WhatsApp Alpine Lake PumpFoil Riders</span><a class="pill line" href="https://chat.whatsapp.com/D0wUPuh0QP87qtSMwNR3xT" target="_blank" rel="noopener">Rejoindre</a></div>
-    </form>
-  </div>
-</div></section>
 
 <section id="contact"><div class="wrap">
   <div class="join contact">
@@ -2290,7 +2315,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.57';
+  const SITE_VERSION='1.58';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
