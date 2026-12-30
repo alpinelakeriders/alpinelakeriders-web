@@ -672,6 +672,7 @@ button.link{background:none;border:0;padding:0;font:inherit;color:inherit;cursor
 .mb-carte{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);display:grid;gap:8px;font-size:13px}
 .mb-carte input{width:100%;font:12px var(--mono,monospace);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:inherit}
 .mb-carte .acts{display:flex;flex-wrap:wrap;gap:6px}
+.mb-sent{font-size:12px;color:var(--muted,#6b7577);margin-top:4px}
 .mb-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;min-width:0;align-content:start}
 .mb-card .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .mb-card b{font-size:16px;font-weight:600}
@@ -1698,6 +1699,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <div class="mb-tools">
         <label class="pill line small" style="cursor:pointer">Importer un CSV<input type="file" id="mb-file" accept=".csv,text/csv" hidden></label>
         <button class="pill line small" type="button" id="mb-export">Exporter la liste (CSV)</button>
+        <button class="pill ink small" type="button" id="mb-send-cartes">Envoyer les cartes par e-mail</button>
         <button class="pill line small" type="button" id="mb-clear">Vider les membres importés</button>
         <span class="msg" id="mb-msg" role="status"></span>
       </div>
@@ -2410,7 +2412,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.64';
+  const SITE_VERSION='1.65';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -3815,7 +3817,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       const map=new Map();
       qm.docs.forEach(d=>{const r=d.data();map.set(mkey(r.nom,r.prenom,r.email),Object.assign({_col:'membres',_id:d.id,source:'Import'},r))});
       qi.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);
-        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',numero2027:r.numero2027||(map.get(k)||{}).numero2027||0,adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
+        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',numero2027:r.numero2027||(map.get(k)||{}).numero2027||0,carteEnvoyee:r.carteEnvoyee||(map.get(k)||{}).carteEnvoyee||'',adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
         map.set(k,Object.assign({},map.get(k)||{},row))});
       // Adhésions payées sur HelloAsso (reçues automatiquement) : cochent la personne correspondante, ou l'ajoutent
       qa.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);const prev=map.get(k);
@@ -3837,6 +3839,37 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     try{await db.doc(m._col+'/'+m._id).update({adhesion2027:v});m.adhesion2027=v;renderMembres()}catch(e){el.checked=!v;say($('mb-msg'),'Mise à jour refusée.','err')}
     el.disabled=false}
   // Carte d'adhérent (Apple Wallet / Google Wallet) : numéro attribué une fois, puis lien personnel signé par le site
+  async function carteNo(m){
+    let no=Number(m.numero2027)||0;
+    if(!no){no=Math.max(0,...membres.map(x=>Number(x.numero2027)||0))+1;await db.doc(m._col+'/'+m._id).update({numero2027:no});m.numero2027=no}
+    return no}
+  const carteData=(m,no)=>({p:cap(m.prenom),n:cap(m.nom),no,f:/famille/i.test(m.formule||'')?'Famille':'Rider',s:2027});
+  const dateFr=iso=>{try{return new Date(iso).toLocaleDateString('fr-FR')}catch(e){return ''}};
+  // Envoi de la carte par e-mail depuis le site (Resend) ; date d'envoi notée sur la fiche (carteEnvoyee)
+  async function carteEnvoyer(items){
+    const t=user&&user.token?await user.token():'';
+    const r=await fetch('/api/carte/envoyer',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({cartes:items.map(x=>Object.assign({email:x.m.email},carteData(x.m,x.no)))})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok&&!d.res)throw new Error(d.error||('erreur '+r.status));
+    const now=new Date().toISOString();let ok=0;const ko=[];
+    for(let i=0;i<items.length;i++){const x=items[i],res=(d.res||[])[i]||{};
+      if(res.ok){ok++;x.m.carteEnvoyee=now;try{await db.doc(x.m._col+'/'+x.m._id).update({carteEnvoyee:now})}catch(e){}}
+      else ko.push([x.m.prenom,x.m.nom].filter(Boolean).join(' ')+' ('+(res.error||'erreur')+')')}
+    return {ok,ko}}
+  async function carteEnvoyerTous(btn){
+    const todo=membres.filter(m=>m.adhesion2027&&m.email&&!m.carteEnvoyee);
+    if(!todo.length){say($('mb-msg'),'Tous les adhérents 2027 avec un e-mail ont déjà reçu leur carte.','ok');return}
+    if(btn.dataset.armed!=='1'){btn.dataset.armed='1';btn.textContent='Confirmer : envoyer à '+todo.length+' adhérent'+(todo.length>1?'s':'');
+      setTimeout(()=>{if(btn.dataset.armed==='1'){btn.dataset.armed='';btn.textContent='Envoyer les cartes par e-mail'}},8000);return}
+    btn.dataset.armed='';btn.disabled=true;let ok=0;const ko=[];
+    try{
+      for(let i=0;i<todo.length;i+=20){
+        btn.textContent='Envoi… '+i+' / '+todo.length;
+        const part=[];for(const m of todo.slice(i,i+20))part.push({m,no:await carteNo(m)});
+        const r=await carteEnvoyer(part);ok+=r.ok;ko.push(...r.ko)}
+      say($('mb-msg'),ok+' carte'+(ok>1?'s':'')+' envoyée'+(ok>1?'s':'')+' ✓'+(ko.length?' · Échec : '+ko.join(', '):''),ko.length?'err':'ok');
+    }catch(e){say($('mb-msg'),'Envoi impossible : '+e.message,'err')}
+    btn.disabled=false;btn.textContent='Envoyer les cartes par e-mail';renderMembres()}
   function carteBtn(m){
     const wrap=document.createElement('div');
     const b=document.createElement('button');b.type='button';b.className='pill line small';b.textContent='Carte 2027';b.style.marginTop='6px';
@@ -3844,10 +3877,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       if(wrap.querySelector('.mb-carte')){wrap.querySelector('.mb-carte').remove();return}
       b.disabled=true;b.textContent='Création…';
       try{
-        let no=Number(m.numero2027)||0;
-        if(!no){no=Math.max(0,...membres.map(x=>Number(x.numero2027)||0))+1;await db.doc(m._col+'/'+m._id).update({numero2027:no});m.numero2027=no}
+        const no=await carteNo(m);
         const t=user&&user.token?await user.token():'';
-        const r=await fetch('/api/carte/lien',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify({p:cap(m.prenom),n:cap(m.nom),no,f:/famille/i.test(m.formule||'')?'Famille':'Rider',s:2027})});
+        const r=await fetch('/api/carte/lien',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+t},body:JSON.stringify(carteData(m,no))});
         const d=await r.json().catch(()=>({}));
         if(!r.ok||!d.url)throw new Error(d.error||('erreur '+r.status));
         const box=document.createElement('div');box.className='mb-carte';
@@ -3860,12 +3892,19 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         let tel=String(m.tel||'').replace(/[^\d+]/g,'');if(/^0\d{9}$/.test(tel))tel='33'+tel.slice(1);tel=tel.replace(/^\+/,'');
         const wa=document.createElement('a');wa.className='pill line small';wa.target='_blank';wa.rel='noopener';wa.textContent='WhatsApp';wa.href='https://wa.me/'+(tel.length>=10?tel:'')+'?text='+encodeURIComponent(msg);
         acts.append(cp,wa);
-        if(m.email){const em=document.createElement('a');em.className='pill line small';em.textContent='E-mail';em.href='mailto:'+m.email+'?subject='+encodeURIComponent('Ta carte d\'adhérent Alpine Lake Riders 2027')+'&body='+encodeURIComponent(msg);acts.append(em)}
+        if(m.email){const em=document.createElement('button');em.type='button';em.className='pill ink small';const lab=()=>m.carteEnvoyee?'Renvoyer par e-mail':'Envoyer par e-mail';em.textContent=lab();let armed=false;
+          em.addEventListener('click',async()=>{
+            if(!armed){armed=true;em.textContent='Confirmer : envoyer à '+m.email;setTimeout(()=>{if(armed){armed=false;em.textContent=lab()}},8000);return}
+            armed=false;em.disabled=true;em.textContent='Envoi…';
+            try{const r=await carteEnvoyer([{m,no}]);if(!r.ok)throw new Error(r.ko.join(', ').replace(/^.*\((.*)\)$/,'$1'));em.textContent='Envoyée ✓';sent.textContent='Carte envoyée par e-mail le '+dateFr(m.carteEnvoyee)+' à '+m.email}
+            catch(e){em.textContent=lab();say($('mb-msg'),'Envoi impossible : '+e.message,'err')}
+            em.disabled=false});acts.prepend(em)}
         const vo=document.createElement('a');vo.className='pill line small';vo.target='_blank';vo.rel='noopener';vo.textContent='Voir la carte';vo.href=d.url;acts.append(vo);
-        box.append(info,inp,acts);wrap.append(box);
+        const sent=document.createElement('div');sent.className='mb-sent';sent.textContent=m.carteEnvoyee?'Carte envoyée par e-mail le '+dateFr(m.carteEnvoyee)+(m.email?' à '+m.email:''):(m.email?'':'Pas d\'e-mail sur la fiche : envoie le lien par WhatsApp.');
+        box.append(info,sent,inp,acts);wrap.append(box);
       }catch(e){say($('mb-msg'),'Carte impossible à créer : '+e.message,'err')}
       b.disabled=false;b.textContent='Carte 2027'});
-    wrap.prepend(b);return wrap}
+    wrap.prepend(b);if(m.carteEnvoyee){const k=document.createElement('div');k.className='mb-sent';k.textContent='✉ envoyée le '+dateFr(m.carteEnvoyee);wrap.insertBefore(k,b.nextSibling)}return wrap}
   function renderListe(box,list){
     const t=document.createElement('table');t.className='mb-table';
     t.innerHTML='<thead><tr><th class="c-adh">Adhérent 2027</th><th>Nom</th><th class="c-mail">Contact</th><th class="c-tel">Téléphone</th><th class="c-niv">Niveau</th><th>Adhésion</th><th class="c-src">Source</th><th class="c-del"></th></tr></thead>';
@@ -3938,6 +3977,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   }
   $('mb-q').addEventListener('input',()=>{mbShow=40;renderMembres()});
   let clearArmed=false;
+  $('mb-send-cartes').addEventListener('click',e=>carteEnvoyerTous(e.currentTarget));
   $('mb-clear').addEventListener('click',async()=>{
     const b=$('mb-clear'),m=$('mb-msg');
     if(!clearArmed){clearArmed=true;b.textContent='Confirmer : tout vider';say(m,'Les membres importés seront supprimés (les inscrits du site sont conservés). Recliquez pour confirmer.','err');
