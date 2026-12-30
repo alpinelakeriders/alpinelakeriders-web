@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma carte d'adhérent · Alpine Lake Riders</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Ta carte d'adhérent Alpine Lake Riders">
+<meta property="og:description" content="Ajoute ta carte d'adhérent dans Apple Wallet ou Google Wallet.">
+<meta property="og:image" content="https://alpinelakeriders.com/media/partage-v2.jpg">
+<meta name="theme-color" content="#0D1111">
+<link rel="icon" href="/media/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/media/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+  :root{--ink:#0D1111;--lac:#16757A;--lac2:#4FB3B0;--ok:#2FBF71;--bad:#E5484D}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#f2f4f4;color:var(--ink);font-family:Geist,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+  a{color:inherit}
+  .top{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;text-decoration:none;margin-bottom:22px}
+  .top img{width:28px;height:28px}
+  h1{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;text-align:center}
+  .sub{margin:0 0 22px;color:#4a5656;text-align:center;font-size:15px;max-width:380px}
+  .etat{display:none;align-items:center;gap:12px;border-radius:14px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.35;margin:0 0 18px;width:100%;max-width:380px}
+  .etat.ok{display:flex;background:#e3f6ec;color:#11623a}
+  .etat.bad{display:flex;background:#fde8e8;color:#8f1d20}
+  .etat i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+  .etat.ok i{background:var(--ok)} .etat.bad i{background:var(--bad)}
+  /* La carte */
+  .card{--cbg:#14284B;--cfg:#fff;--clab:#FFC20E;width:100%;max-width:380px;border-radius:18px;background:var(--cbg);color:var(--cfg);overflow:hidden;box-shadow:0 18px 40px -18px rgba(13,17,17,.55)}
+  .card .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 12px}
+  .card .hd img{width:34px;height:34px}
+  .card .hd b{font-size:17px;font-weight:600;flex:1;letter-spacing:-.01em}
+  .card .hd span{text-align:right;font-size:10px;letter-spacing:.06em;color:var(--clab);font-weight:600;line-height:1.2}
+  .card .hd span em{display:block;font-style:normal;color:var(--cfg);font-size:19px;letter-spacing:0;font-weight:600}
+  .card .strip{display:block;width:100%;aspect-ratio:375/123;object-fit:cover}
+  .card .row{display:flex;justify-content:space-between;gap:12px;padding:12px 16px 0}
+  .card .row:last-of-type{padding-bottom:16px}
+  .card label{display:block;font-size:10px;letter-spacing:.06em;color:var(--clab);font-weight:600;margin-bottom:2px}
+  .card .v{font-size:17px;font-weight:500}
+  .card .r{text-align:right}
+  .card .qr{background:#fff;margin:4px auto 18px;width:150px;height:150px;border-radius:10px;padding:10px;display:grid;place-items:center}
+  .card .qr canvas,.card .qr img{width:130px;height:130px;image-rendering:pixelated}
+  .card .alt{text-align:center;font:500 12px 'Geist Mono',monospace;color:var(--cfg);opacity:.75;margin:-10px 0 18px}
+  .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:380px;margin:0 0 22px}
+  .wbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;border-radius:12px;background:#000;color:#fff;text-decoration:none;font-weight:600;font-size:16px;border:0}
+  .wbtn svg{width:22px;height:22px;flex:none}
+  .wbtn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+  .note{font-size:13px;color:#5b6767;text-align:center;max-width:380px;margin:4px 0 0;line-height:1.45}
+  .foot{margin-top:28px;font-size:13px;color:#5b6767;text-align:center}
+  .demo{background:#fff6d6;color:#6b5200;border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 16px}
+</style>
+</head>
+<body>
+<a class="top" href="/"><img src="/media/favicon.svg?v=3" alt="">Alpine Lake Riders</a>
+<div class="demo" id="demo" hidden>Aperçu avec un adhérent fictif</div>
+<h1 id="titre">Ta carte d'adhérent</h1>
+<p class="sub" id="sub">Ajoute-la dans ton téléphone : elle se range avec tes cartes et s'affiche en un geste au ponton.</p>
+<div class="etat" id="etat" role="status"><i id="etat-i">✓</i><span id="etat-t"></span></div>
+
+<div class="btns" id="btns" hidden>
+  <a class="wbtn" id="b-apple" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+    Ajouter à Apple Wallet</a>
+  <a class="wbtn" id="b-google" href="#">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="#fff"/><path d="M3 9h18v3H3z" fill="#4285F4"/><path d="M3 12h18v3H3z" fill="#34A853"/><path d="M3 15h18v1a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#FBBC04"/><path d="M6 5h12a3 3 0 0 1 3 3v1H3V8a3 3 0 0 1 3-3z" fill="#EA4335"/></svg>
+    Ajouter à Google Wallet</a>
+  <p class="note" id="note"></p>
+</div>
+<div class="card" id="card" hidden>
+  <div class="hd"><img id="c-logo" src="/media/wallet/logo@3x.png" alt=""><b>Alpine Lake Riders</b><span>ADHÉRENT<em id="c-s">2027</em></span></div>
+  <img class="strip" src="/media/wallet/strip@2x.png" alt="Ponton du lac de la Terrasse">
+  <div class="row"><div><label>MEMBRE</label><div class="v" id="c-nom"></div></div><div class="r"><label>N°</label><div class="v" id="c-no"></div></div></div>
+  <div class="row"><div><label>AUTORISÉ</label><div class="v">Pumpfoil · Lac de la Terrasse</div></div><div class="r"><label>VALABLE JUSQU'AU</label><div class="v" id="c-fin"></div></div></div>
+  <div class="qr" id="qr"></div>
+  <div class="alt" id="c-alt"></div>
+</div>
+
+<p class="foot"><a href="/">alpinelakeriders.com</a></p>
+
+<script src="/js/vendor/qrcode-generator-1.4.4.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const q=new URLSearchParams(location.search), t=q.get('t')||'';
+  const ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent);
+  const android=/Android/.test(navigator.userAgent);
+  function etat(ok,txt){const e=$('etat');e.className='etat '+(ok?'ok':'bad');$('etat-i').textContent=ok?'✓':'!';$('etat-t').textContent=txt}
+  // Coloris de démonstration (les vraies cartes reçoivent la couleur réglée sur le site)
+  const DEMO={'orange':['#F26B1D','#FFFFFF','#0D1111','blanc'],'rouge':['#D7262E','#FFFFFF','#FFD5D2','blanc'],'jaune':['#FFC20E','#0D1111','#6A4B00','noir'],'bleu-glacier':['#3FA9F5','#0D1111','#FFFFFF','noir'],'bleu-nuit':['#14284B','#FFFFFF','#FFC20E','blanc'],'violet':['#6B3FA0','#FFFFFF','#FFC20E','blanc'],'rose':['#FF3E8A','#FFFFFF','#0D1111','blanc'],'vert-sapin':['#1F5D3A','#FFFFFF','#FFC20E','blanc'],'blanc-orange':['#FFFFFF','#0D1111','#F26B1D','noir'],'noir':['#0D1111','#FFFFFF','#4FB3B0','blanc']};
+  function paint(th){if(!th)return;const k=$('card').style;k.setProperty('--cbg',th.bg);k.setProperty('--cfg',th.fg);k.setProperty('--clab',th.label);
+    if(th.bg.toUpperCase()==='#FFFFFF')$('card').style.boxShadow='0 0 0 1px #d6dddd,0 18px 40px -18px rgba(13,17,17,.35)';
+    $('c-logo').src='/media/wallet/'+(th.logo==='noir'?'logo-noir':'logo')+'@3x.png'}
+  function show(c,valide,apple,google,demo){
+    const no=String(c.no).padStart(3,'0');
+    $('c-s').textContent=c.s;$('c-nom').textContent=[c.p,(c.n||'').toUpperCase()].filter(Boolean).join(' ');
+    $('c-no').textContent=no;$('c-fin').textContent='31/12/'+c.s;$('c-alt').textContent='N° '+no;
+    $('card').hidden=false;
+    try{if(window.qrcode){const qr=qrcode(0,'M');qr.addData(location.origin+'/carte?t='+(t||'demo'));qr.make();$('qr').innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true})}}catch(e){}
+    document.title=$('c-nom').textContent+' · Carte adhérent '+c.s;
+    etat(valide,valide?($('c-nom').textContent+' est membre de l\'association, à jour de sa cotisation '+c.s+'. Pumpfoil autorisé au lac de la Terrasse.'):('Carte '+c.s+' expirée : cotisation à renouveler.'));
+    $('titre').textContent='Carte adhérent '+c.s;
+    const ba=$('b-apple'),bg=$('b-google');
+    ba.href='/api/carte/apple?t='+encodeURIComponent(t);bg.href='/api/carte/google?t='+encodeURIComponent(t);
+    if(!apple)ba.setAttribute('aria-disabled','true');
+    if(!google)bg.setAttribute('aria-disabled','true');
+    if(demo)[ba,bg].forEach(b=>b.addEventListener('click',e=>e.preventDefault()));
+    if(android)$('btns').prepend(bg);
+    $('btns').hidden=false;
+    $('note').textContent=demo?'Les boutons s\'activent sur les vraies cartes.':(!apple&&!google)?'L\'ajout au téléphone arrive très bientôt. En attendant, garde ce lien : la carte s\'affiche ici, avec son QR code.'
+      :ios?'Sur iPhone, ouvre ce lien dans Safari puis touche « Ajouter » en haut à droite.':android?'Google Wallet s\'ouvre et te propose « Enregistrer ».':'Ouvre ce lien sur ton téléphone pour ajouter la carte.';
+  }
+  if(q.get('demo')!==null){$('demo').hidden=false;const d=DEMO[q.get('couleur')]||DEMO['bleu-nuit'];paint({bg:d[0],fg:d[1],label:d[2],logo:d[3]});show({p:'Camille',n:'Martin',no:42,f:'Rider',s:2027},true,true,true,true);return}
+  if(!t){etat(false,'Lien incomplet : ouvre le lien reçu par message.');$('sub').hidden=true;return}
+  fetch('/api/carte/verif?t='+encodeURIComponent(t)).then(r=>r.json()).then(d=>{
+    if(!d.ok){etat(false,d.error==='service'?'Vérification indisponible pour l\'instant, réessaie plus tard.':'Carte non reconnue : ce lien n\'est pas une carte Alpine Lake Riders.');$('sub').hidden=true;return}
+    paint(d.theme);show(d.carte,d.valide,d.apple,d.google,false);
+  }).catch(()=>etat(false,'Pas de connexion : réessaie dans un instant.'));
+})();
+</script>
+</body>
+</html>
