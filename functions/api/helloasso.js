@@ -7,7 +7,7 @@
 //
 // Variables Cloudflare Pages nécessaires (Settings › Variables and Secrets, type Secret) :
 //   HELLOASSO_WEBHOOK_KEY : un mot de passe long au choix, recopié à la fin de l'URL de notification
-//   SUPABASE_SERVICE_KEY  : clé « service_role » de Supabase (Project Settings › API), jamais dans le code
+//   SUPABASE_SERVICE_KEY  : clé secrète Supabase : « sb_secret_… » (Project Settings › API Keys) ou ancienne « service_role », jamais dans le code
 // Sécurité : clé dans l'URL + adresse IP officielle des notifications HelloAsso (51.138.206.200).
 const SB = 'https://lhnwxbgaemphzmceieht.supabase.co';
 const HA_IP = '51.138.206.200';
@@ -70,7 +70,9 @@ export async function onRequestPost({ request, env }) {
   const r = await fetch(SB + '/rest/v1/docs?on_conflict=collection,id', {
     method: 'POST',
     headers: {
-      apikey: env.SUPABASE_SERVICE_KEY, authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY,
+      apikey: env.SUPABASE_SERVICE_KEY,
+      // Ancienne clé service_role (JWT « eyJ… ») : aussi en Bearer. Nouvelle clé secrète « sb_secret_… » : apikey seul suffit.
+      ...(env.SUPABASE_SERVICE_KEY.startsWith('eyJ') ? { authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY } : {}),
       'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal',
     },
     body: JSON.stringify(rows),
