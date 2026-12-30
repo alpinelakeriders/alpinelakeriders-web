@@ -6,6 +6,7 @@
     "/api/nuages",
     "/api/lieu",
     "/api/helloasso",
+    "/api/carte/*",
     "/api/temperature-eau",
     "/liens",
     "/liens.html",
