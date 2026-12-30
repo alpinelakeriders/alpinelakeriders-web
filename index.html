@@ -656,6 +656,19 @@ button.link{background:none;border:0;padding:0;font:inherit;color:inherit;cursor
 .adm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .mb-list{display:grid;gap:10px}
 @media (min-width:760px){.mb-list{grid-template-columns:1fr 1fr}}
+.mb-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mb-seg button{font:500 13px var(--sans);padding:7px 14px;background:transparent;border:0;color:var(--muted);cursor:pointer}
+.mb-seg button.on{background:var(--fg);color:var(--bg)}
+.mb-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.mb-table th{font:500 11px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+.mb-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;min-width:0}
+.mb-table tr.adh td{background:color-mix(in srgb,var(--lake) 8%,transparent)}
+.mb-table .c-adh{width:74px;text-align:center}.mb-table .c-adh input{width:20px;height:20px;accent-color:var(--lake);cursor:pointer}
+.mb-table .c-del{width:96px;text-align:right}
+.mb-table .sub{display:block;color:var(--muted);font-size:12px}
+.mb-table .c-niv,.mb-table .c-src{width:12%}
+@media (max-width:900px){.mb-table .c-niv,.mb-table .c-src,.mb-table .c-tel{display:none}}
+@media (max-width:620px){.mb-table .c-mail{display:none}}
 .mb-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;min-width:0;align-content:start}
 .mb-card .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
 .mb-card b{font-size:16px;font-weight:600}
@@ -1668,12 +1681,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         <div class="bar"><button class="pill ink small" type="submit">Publier le message</button><span class="msg" id="a-msg" role="status"></span></div>
       </form>
     </section>
-    <section class="adm-sec" id="sec-membres">
+    <section class="adm-sec adm-wide" id="sec-membres">
       <h3>Membres</h3>
       <p class="adm-intro">Inscrits via le site et membres importés depuis votre tableur. Pour importer : dans Google Sheets, Fichier › Télécharger › CSV, puis « Importer un CSV ». Un membre déjà présent (même nom et même prénom) est mis à jour, pas dupliqué ; plusieurs membres d'une même famille peuvent partager un e-mail.</p>
       <div class="mb-tools">
         <input type="search" id="mb-q" placeholder="Rechercher un nom, une ville, un e-mail…" aria-label="Rechercher un membre">
         <span class="mb-count" id="mb-count"></span>
+      </div>
+      <div class="mb-tools">
+        <div class="mb-seg" role="group" aria-label="Affichage"><button type="button" data-mbv="liste" class="on">Liste</button><button type="button" data-mbv="fiches">Fiches</button></div>
+        <div class="mb-seg" role="group" aria-label="Filtre adhésion"><button type="button" data-mbf="" class="on">Tous</button><button type="button" data-mbf="oui">Adhérents 2027</button><button type="button" data-mbf="non">Pas encore adhérents</button></div>
       </div>
       <div class="mb-tools">
         <label class="pill line small" style="cursor:pointer">Importer un CSV<input type="file" id="mb-file" accept=".csv,text/csv" hidden></label>
@@ -2390,7 +2407,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.59';
+  const SITE_VERSION='1.60';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -3795,19 +3812,56 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       const map=new Map();
       qm.docs.forEach(d=>{const r=d.data();map.set(mkey(r.nom,r.prenom,r.email),Object.assign({_col:'membres',_id:d.id,source:'Import'},r))});
       qi.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);
-        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||''};
+        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||'',adhesion2027:r.adhesion2027===true||r.statut==='payé'||(map.get(k)||{}).adhesion2027===true};
         map.set(k,Object.assign({},map.get(k)||{},row))});
       membres=[...map.values()].sort((a,b)=>norm(a.nom).localeCompare(norm(b.nom))||norm(a.prenom).localeCompare(norm(b.prenom)));
       renderMembres();refreshCount();
     }catch(e){box.innerHTML='<p class="msg err">Liste indisponible ('+(e&&e.code||'erreur')+').</p>'}
   }
-  const MB_COLS=[['nom','Nom'],['prenom','Prénom'],['email','E-mail'],['tel','Téléphone'],['ville','Ville'],['cp','Code postal'],['niveau','Niveau'],['disciplines','Disciplines'],['date','Date'],['source','Source'],['formule','Formule'],['montant','Montant'],['paiement','Paiement'],['reference','Libellé virement'],['statut','Statut'],['foyer','Foyer']];
-  function filtered(){const q=norm($('mb-q').value);return q?membres.filter(m=>MB_COLS.some(([k])=>norm(m[k]).includes(q))||norm(m.adresse).includes(q)):membres}
+  const MB_COLS=[['nom','Nom'],['prenom','Prénom'],['email','E-mail'],['tel','Téléphone'],['ville','Ville'],['cp','Code postal'],['niveau','Niveau'],['disciplines','Disciplines'],['date','Date'],['source','Source'],['formule','Formule'],['montant','Montant'],['paiement','Paiement'],['reference','Libellé virement'],['statut','Statut'],['foyer','Foyer'],['adhesion2027','Adhérent 2027']];
+  let mbView='liste',mbFiltre='';
+  function filtered(){const q=norm($('mb-q').value);let l=q?membres.filter(m=>MB_COLS.some(([k])=>norm(m[k]).includes(q))||norm(m.adresse).includes(q)):membres;
+    if(mbFiltre)l=l.filter(m=>!!m.adhesion2027===(mbFiltre==='oui'));return l}
+  document.querySelectorAll('[data-mbv]').forEach(b=>b.addEventListener('click',()=>{mbView=b.dataset.mbv;document.querySelectorAll('[data-mbv]').forEach(x=>x.classList.toggle('on',x===b));renderMembres()}));
+  document.querySelectorAll('[data-mbf]').forEach(b=>b.addEventListener('click',()=>{mbFiltre=b.dataset.mbf;mbShow=40;document.querySelectorAll('[data-mbf]').forEach(x=>x.classList.toggle('on',x===b));renderMembres()}));
+  // Case « Adhérent 2027 » : enregistrée sur la fiche (inscrits du site ou membres importés)
+  async function setAdh(m,v,el){el.disabled=true;
+    try{await db.doc(m._col+'/'+m._id).update({adhesion2027:v});m.adhesion2027=v;renderMembres()}catch(e){el.checked=!v;say($('mb-msg'),'Mise à jour refusée.','err')}
+    el.disabled=false}
+  function renderListe(box,list){
+    const t=document.createElement('table');t.className='mb-table';
+    t.innerHTML='<thead><tr><th class="c-adh">Adhérent 2027</th><th>Nom</th><th class="c-mail">Contact</th><th class="c-tel">Téléphone</th><th class="c-niv">Niveau</th><th>Adhésion</th><th class="c-src">Source</th><th class="c-del"></th></tr></thead>';
+    const tb=document.createElement('tbody');
+    list.slice(0,Math.min(list.length,mbShow)).forEach(m=>{
+      const tr=document.createElement('tr');if(m.adhesion2027)tr.className='adh';
+      const td=(cls)=>{const x=document.createElement('td');if(cls)x.className=cls;tr.append(x);return x};
+      const ca=td('c-adh');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!m.adhesion2027;cb.setAttribute('aria-label','Adhérent 2027 : '+[m.prenom,m.nom].join(' '));
+      cb.addEventListener('change',()=>setAdh(m,cb.checked,cb));ca.append(cb);
+      const cn=td();const b=document.createElement('b');b.textContent=[m.prenom,m.nom].filter(Boolean).join(' ')||'Sans nom';cn.append(b);
+      if(m.foyer){const x=document.createElement('span');x.className='sub';x.textContent='Foyer : '+m.foyer;cn.append(x)}
+      const cm=td('c-mail');if(m.email){const a=document.createElement('a');a.href='mailto:'+m.email;a.textContent=m.email;cm.append(a)}
+      const lieu=[m.cp,m.ville].filter(Boolean).join(' ');if(lieu){const x=document.createElement('span');x.className='sub';x.textContent=lieu;cm.append(x)}
+      const ct=td('c-tel');if(m.tel){const a=document.createElement('a');a.href='tel:'+String(m.tel).replace(/[^\d+]/g,'');a.textContent=m.tel;ct.append(a)}
+      td('c-niv').textContent=m.niveau||'';
+      const cf=td();
+      if(m.paiement==='virement'){cf.textContent='Virement '+(m.formule||'')+(m.montant?' '+m.montant+' €':'');
+        const x=document.createElement('span');x.className='sub';x.textContent=(m.reference||'')+' · '+(m.statut||'');cf.append(x);
+        if(m.statut!=='payé'){const ok=document.createElement('button');ok.type='button';ok.className='pill line small';ok.textContent='Virement reçu';ok.style.marginTop='6px';
+          ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',adhesion2027:true,paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});cf.append(ok)}}
+      else cf.textContent=m.adhesion2027?'Adhérent 2027':'';
+      td('c-src').textContent=[m.source,m.date].filter(Boolean).join(' · ');
+      const cd=td('c-del');const del=document.createElement('button');del.type='button';del.className='pill line small';del.textContent='Supprimer';let armed=false;
+      del.addEventListener('click',async()=>{if(!armed){armed=true;del.textContent='Confirmer';setTimeout(()=>{armed=false;del.textContent='Supprimer'},4000);return}
+        try{await db.doc(m._col+'/'+m._id).delete();loadInscriptions()}catch(e){say($('mb-msg'),'Suppression refusée.','err')}});cd.append(del);
+      tb.append(tr)});
+    t.append(tb);box.textContent='';box.append(t)}
   let mbShow=40;
   function renderMembres(){
     const box=$('insc'),list=filtered();
-    $('mb-count').textContent=list.length+' / '+membres.length+' membres';
+    $('mb-count').textContent=list.length+' / '+membres.length+' membres · '+membres.filter(m=>m.adhesion2027).length+' adhérents 2027';
     if(!membres.length){box.innerHTML='<p class="msg">Aucun membre pour l\'instant. Importez votre tableur pour commencer.</p>';return}
+    if(mbView==='liste'){renderListe(box,list);if(list.length>mbShow){const more=document.createElement('button');more.type='button';more.className='pill line small mb-more';more.textContent='Afficher les '+(list.length-mbShow)+' autres';
+      more.addEventListener('click',()=>{mbShow=Infinity;renderMembres()});box.append(more)}return}
     const grid=document.createElement('div');grid.className='mb-list';
     const lim=Math.min(list.length,mbShow);
     list.slice(0,lim).forEach(m=>{
@@ -3831,7 +3885,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         const t=document.createElement('span');t.textContent='Virement '+(m.formule||'')+(m.montant?' '+m.montant+' €':'')+' · '+(m.reference||'')+' · '+(m.statut||'');x.append(t);
         if(m.foyer){const fy=document.createElement('span');fy.textContent='Foyer : '+m.foyer;x.append(fy)}
         if(m.statut!=='payé'){const ok=document.createElement('button');ok.type='button';ok.className='pill line small';ok.textContent='Virement reçu';
-          ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});x.append(ok)}
+          ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',adhesion2027:true,paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});x.append(ok)}
         c.append(x)}
       const src=[m.date?('Inscrit le '+m.date):'',m.source||''].filter(Boolean).join(' · ');
       if(src){const x=document.createElement('div');x.className='meta';x.style.fontSize='12px';x.textContent=src;c.append(x)}
@@ -3907,6 +3961,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         const k=mkey(d.nom,d.prenom,d.email);byKey.set(k,d); // la dernière ligne l'emporte
       });
       const items=[...byKey.entries()].map(([k,d])=>({id:'m-'+k.replace(/[^a-z0-9@._+-]/g,'-').slice(0,180),data:d}));
+      // On garde la case « Adhérent 2027 » déjà cochée lors d'un nouvel import
+      const dejaAdh=new Set(membres.filter(x=>x.adhesion2027).map(x=>mkey(x.nom,x.prenom,x.email)));
+      items.forEach(it=>{if(dejaAdh.has(mkey(it.data.nom,it.data.prenom,it.data.email)))it.data.adhesion2027=true});
       say(m,'Import de '+items.length+' membres…');
       await db.bulkSet('membres',items);
       say(m,items.length+' membres importés ('+(rows.length-1-items.length)+' doublons fusionnés).','ok');
