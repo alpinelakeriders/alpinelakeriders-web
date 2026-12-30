@@ -419,6 +419,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tiers span{color:var(--muted);font-size:14px}
 .tiers .early{color:var(--lake)}
 .tiers em{font-style:normal;font-variant-numeric:tabular-nums;font-size:18px;white-space:nowrap}
+.vir{margin-top:14px;padding:22px;border:1px dashed var(--line);border-radius:4px;display:grid;gap:10px;justify-items:start}
+.vir>p{color:var(--muted);font-size:14px}
+.vir-f{display:grid;gap:18px;width:100%;margin-top:6px}.vir-f[hidden]{display:none}
+.vir-rib{width:100%;display:grid;gap:12px}.vir-rib[hidden]{display:none}
+.vir-rib dl{display:grid;gap:8px;margin:0}
+.vir-rib dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.vir-rib dt{color:var(--muted);font-size:14px}.vir-rib dd{margin:0;font-weight:500;word-break:break-word}
+.vir-note{color:var(--muted);font-size:14px}
 .ha{margin-top:28px;padding:22px;border:1px dashed var(--line);border-radius:4px;display:grid;gap:8px}
 .ha p{color:var(--muted);font-size:14px}
 .ha-on{display:grid;gap:14px;justify-items:start}.ha-on[hidden]{display:none}
@@ -959,6 +967,40 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       <div class="ha"><span class="label" style="color:var(--lake)">HelloAsso</span><p id="ha-wait" hidden>Le paiement de l'adhésion s'affichera ici dès que la campagne HelloAsso sera créée.</p>
         <div id="ha-on" class="ha-on"><p>Paiement sécurisé par carte bancaire sur HelloAsso, la plateforme des associations. Vous recevez votre reçu par e-mail.</p>
           <a class="pill ink" id="ha-btn" href="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/adhesion-2027-alpine-lake-riders" target="_blank" rel="noopener">Payer ma cotisation 2027 ↗</a></div></div>
+      <div class="vir"><span class="label" style="color:var(--lake)">Virement bancaire</span>
+        <p>Vous préférez le virement, classique ou instantané ? Indiquez vos coordonnées et votre formule : le RIB de l'association et le libellé à indiquer s'affichent juste après.</p>
+        <button class="pill line" id="vir-open" type="button" aria-expanded="false" aria-controls="vir-f">Payer par virement</button>
+        <form id="vir-f" class="vir-f" novalidate hidden>
+          <div class="row2">
+            <label class="f"><span class="label">Prénom</span><input id="v-prenom" autocomplete="given-name" required></label>
+            <label class="f"><span class="label">Nom</span><input id="v-nom" autocomplete="family-name" required></label>
+          </div>
+          <div class="row2">
+            <label class="f"><span class="label">E-mail</span><input id="v-email" type="email" autocomplete="email" required></label>
+            <label class="f"><span class="label">Téléphone</span><input id="v-tel" type="tel" autocomplete="tel"></label>
+          </div>
+          <div class="f"><span class="label">Formule</span>
+            <div class="seg" role="radiogroup" aria-label="Formule">
+              <label><input type="radio" name="vformule" value="Rider" checked><span>Rider</span></label>
+              <label><input type="radio" name="vformule" value="Famille"><span>Famille</span></label>
+            </div>
+          </div>
+          <label class="f" id="v-foyer-w" hidden><span class="label">Membres du foyer (prénoms et noms)</span><input id="v-foyer"></label>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><button class="pill ink" id="v-send" type="submit">Afficher le RIB</button><span class="msg" id="v-msg" role="status"></span></div>
+        </form>
+        <div class="vir-rib" id="vir-rib" hidden>
+          <p class="vir-ok">Merci ! Votre demande d'adhésion est enregistrée. Faites le virement avec ces informations :</p>
+          <dl>
+            <div><dt>Montant</dt><dd id="vr-montant"></dd></div>
+            <div><dt>Libellé à indiquer</dt><dd id="vr-ref" data-noi18n></dd></div>
+            <div><dt>Titulaire</dt><dd id="vr-titulaire" data-noi18n></dd></div>
+            <div><dt>IBAN</dt><dd id="vr-iban" data-noi18n></dd></div>
+            <div><dt>BIC</dt><dd id="vr-bic" data-noi18n></dd></div>
+          </dl>
+          <p id="vr-norib" hidden>Les coordonnées bancaires seront bientôt affichées ici. En attendant, écrivez-nous via le formulaire de contact.</p>
+          <p class="vir-note">Votre adhésion est validée dès réception du virement : vous recevrez un e-mail de confirmation.</p>
+        </div>
+      </div>
     </div>
     <form id="pf" novalidate>
       <div><p class="label" style="margin-bottom:12px">Pas encore décidé ?</p><p style="font-size:20px;letter-spacing:-.02em">Laissez vos coordonnées, on vous tient au courant des sessions et des journées découverte.</p></div>
@@ -1680,6 +1722,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
         <label class="f"><span class="label">Tarif Famille</span><input id="t-prixFamille"></label>
         <label class="f"><span class="label">Tarif Découverte</span><input id="t-prixDecouverte"></label>
         <label class="f full"><span class="label">Lien du formulaire d'adhésion HelloAsso</span><input id="t-helloasso" type="url" placeholder="https://www.helloasso.com/associations/alpine-lake-riders/adhesions/…" spellcheck="false"><small class="hint">Collez ici l'adresse du formulaire d'adhésion HelloAsso : le bouton « Payer ma cotisation » apparaît dans la rubrique Adhérer. Laisser vide pour utiliser la campagne Adhésion 2027.</small></label>
+        <p class="full adm-sub">Virement bancaire (affiché après la demande d'adhésion par virement)</p>
+        <label class="f full"><span class="label">Titulaire du compte</span><input id="t-ribTitulaire" placeholder="ALPINE LAKE RIDERS" spellcheck="false"></label>
+        <label class="f"><span class="label">IBAN</span><input id="t-ribIban" spellcheck="false" autocomplete="off"></label>
+        <label class="f"><span class="label">BIC</span><input id="t-ribBic" spellcheck="false" autocomplete="off"></label>
         <p class="full adm-sub">Nous contacter</p>
         <label class="f"><span class="label">E-mail de contact</span><input id="t-contactEmail" type="email" placeholder="alpinelakeriders@gmail.com"></label>
         <label class="f"><span class="label">Numéro WhatsApp (non affiché)</span><input id="t-contactTel" type="tel" placeholder="06 73 19 37 23"></label>
@@ -1805,7 +1851,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   const L=window.ALR_L||((fr,en)=>fr); // version anglaise : voir js/i18n.js
   const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
   const JOURS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
-  const TEXT_KEYS=['slogan','accroche','partage','mission','p1','p2','p3','prog1','prog2','prog3','debIntro','deb1','deb2','deb3','deb4','deb5','deb6','debLien','contactEmail','contactTel','seoTitle','seoDesc','seoKeywords','siteName','gsc','shareTitle','shareImage','shareAlt','inscrits','nbAperos','ride','apero','dernier','prochain','spot','prixRider','prixFamille','prixDecouverte','gaId','socInsta','socFb','socWa','helloasso'];
+  const TEXT_KEYS=['slogan','accroche','partage','mission','p1','p2','p3','prog1','prog2','prog3','debIntro','deb1','deb2','deb3','deb4','deb5','deb6','debLien','contactEmail','contactTel','seoTitle','seoDesc','seoKeywords','siteName','gsc','shareTitle','shareImage','shareAlt','inscrits','nbAperos','ride','apero','dernier','prochain','spot','prixRider','prixFamille','prixDecouverte','gaId','socInsta','socFb','socWa','helloasso','ribTitulaire','ribIban','ribBic'];
   let db=null,user=null,assets=null,myId=null,sorties=[],contenu={},annonces=[],presences=[],photos=null;
 
   // ---------- Vidéo ----------
@@ -2308,6 +2354,35 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
     send.disabled=false;
   });
 
+  // ---------- Adhésion par virement ----------
+  // La demande est enregistrée dans « inscriptions » (statut « virement à vérifier »), puis le RIB saisi dans l'admin s'affiche.
+  const vf=$('vir-f'),vmsg=$('v-msg'),vsend=$('v-send');
+  $('vir-open').addEventListener('click',e=>{vf.hidden=false;e.currentTarget.hidden=true;e.currentTarget.setAttribute('aria-expanded','true');$('v-prenom').focus()});
+  vf.querySelectorAll('input[name=vformule]').forEach(r=>r.addEventListener('change',()=>{$('v-foyer-w').hidden=vf.querySelector('input[name=vformule]:checked').value!=='Famille'}));
+  const prixDe=k=>{const el=document.querySelector('[data-k="'+k+'"]');const m=el&&el.textContent.match(/\d+/);return m?+m[0]:null};
+  vf.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const val=id=>$(id).value.trim();
+    if(!val('v-prenom')||!val('v-nom')||!/^\S+@\S+\.\S+$/.test(val('v-email'))){say(vmsg,'Prénom, nom et e-mail valide requis.','err');return}
+    const formule=vf.querySelector('input[name=vformule]:checked').value;
+    const montant=prixDe(formule==='Famille'?'prixFamille':'prixRider');
+    const ref=('ADH2027 '+val('v-nom')+' '+val('v-prenom')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().toUpperCase().slice(0,60);
+    vsend.disabled=true;say(vmsg,'Envoi…');
+    try{
+      const uid=user&&await user.id();
+      if(!db||!uid){say(vmsg,'Demande indisponible pour le moment.','err');vsend.disabled=false;return}
+      await db.doc('inscriptions/'+uid).set({prenom:val('v-prenom'),nom:val('v-nom'),email:val('v-email'),tel:val('v-tel'),foyer:formule==='Famille'?val('v-foyer'):'',
+        formule,montant,paiement:'virement',reference:ref,statut:'virement à vérifier',date:new Date().toISOString()});
+      $('vr-montant').textContent=montant?montant+' €':'';$('vr-ref').textContent=ref;
+      const g=k=>(typeof contenu[k]==='string'?contenu[k].trim():'');
+      const iban=g('ribIban');
+      $('vr-titulaire').textContent=g('ribTitulaire')||'ALPINE LAKE RIDERS';$('vr-iban').textContent=iban;$('vr-bic').textContent=g('ribBic');
+      ['vr-titulaire','vr-iban','vr-bic'].forEach(id=>$(id).parentNode.hidden=!iban);$('vr-norib').hidden=!!iban;
+      vf.hidden=true;$('vir-rib').hidden=false;say(vmsg,'');
+    }catch(err){say(vmsg,'Envoi impossible pour le moment ('+(err&&err.code||'erreur')+').','err')}
+    vsend.disabled=false;
+  });
+
   // ---------- Administration ----------
   const admin=$('admin');let isAdmin=false;
   // Accès rapide à l'administration depuis le menu (évite de descendre en bas de page)
@@ -2315,7 +2390,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
   // ---------- Version du site ----------
   // À chaque mise à jour du site, augmenter SITE_VERSION ici ET dans version.json (même numéro).
   // L'administration compare la version de la page ouverte avec celle en ligne (version.json, jamais mis en cache).
-  const SITE_VERSION='1.58';
+  const SITE_VERSION='1.59';
   async function checkVersion(){const el=$('adm-ver');el.className='adm-ver';el.textContent='Version '+SITE_VERSION;
     try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).version;
       if(!v||v===SITE_VERSION){el.textContent='Version '+SITE_VERSION+' · à jour ✓';return}
@@ -3720,13 +3795,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       const map=new Map();
       qm.docs.forEach(d=>{const r=d.data();map.set(mkey(r.nom,r.prenom,r.email),Object.assign({_col:'membres',_id:d.id,source:'Import'},r))});
       qi.docs.forEach(d=>{const r=d.data();const k=mkey(r.nom,r.prenom,r.email);
-        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau};
+        const row={_col:'inscriptions',_id:d.id,source:'Site',date:(r.date||'').slice(0,10).split('-').reverse().join('/'),nom:r.nom,prenom:r.prenom,email:r.email,tel:r.tel,niveau:r.niveau,formule:r.formule||'',montant:r.montant||'',paiement:r.paiement||'',reference:r.reference||'',statut:r.statut||'',foyer:r.foyer||''};
         map.set(k,Object.assign({},map.get(k)||{},row))});
       membres=[...map.values()].sort((a,b)=>norm(a.nom).localeCompare(norm(b.nom))||norm(a.prenom).localeCompare(norm(b.prenom)));
       renderMembres();refreshCount();
     }catch(e){box.innerHTML='<p class="msg err">Liste indisponible ('+(e&&e.code||'erreur')+').</p>'}
   }
-  const MB_COLS=[['nom','Nom'],['prenom','Prénom'],['email','E-mail'],['tel','Téléphone'],['ville','Ville'],['cp','Code postal'],['niveau','Niveau'],['disciplines','Disciplines'],['date','Date'],['source','Source']];
+  const MB_COLS=[['nom','Nom'],['prenom','Prénom'],['email','E-mail'],['tel','Téléphone'],['ville','Ville'],['cp','Code postal'],['niveau','Niveau'],['disciplines','Disciplines'],['date','Date'],['source','Source'],['formule','Formule'],['montant','Montant'],['paiement','Paiement'],['reference','Libellé virement'],['statut','Statut'],['foyer','Foyer']];
   function filtered(){const q=norm($('mb-q').value);return q?membres.filter(m=>MB_COLS.some(([k])=>norm(m[k]).includes(q))||norm(m.adresse).includes(q)):membres}
   let mbShow=40;
   function renderMembres(){
@@ -3752,6 +3827,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){
       c.append(meta);
       const extra=[m.niveau,m.disciplines].filter(Boolean).join(' · ');
       if(extra){const x=document.createElement('div');x.className='meta';x.textContent=extra;c.append(x)}
+      if(m.paiement==='virement'){const x=document.createElement('div');x.className='meta';
+        const t=document.createElement('span');t.textContent='Virement '+(m.formule||'')+(m.montant?' '+m.montant+' €':'')+' · '+(m.reference||'')+' · '+(m.statut||'');x.append(t);
+        if(m.foyer){const fy=document.createElement('span');fy.textContent='Foyer : '+m.foyer;x.append(fy)}
+        if(m.statut!=='payé'){const ok=document.createElement('button');ok.type='button';ok.className='pill line small';ok.textContent='Virement reçu';
+          ok.addEventListener('click',async()=>{try{await db.doc('inscriptions/'+m._id).update({statut:'payé',paye_le:new Date().toISOString()});loadInscriptions()}catch(e){say($('mb-msg'),'Mise à jour refusée.','err')}});x.append(ok)}
+        c.append(x)}
       const src=[m.date?('Inscrit le '+m.date):'',m.source||''].filter(Boolean).join(' · ');
       if(src){const x=document.createElement('div');x.className='meta';x.style.fontSize='12px';x.textContent=src;c.append(x)}
       grid.append(c);
