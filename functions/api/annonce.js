@@ -2,6 +2,7 @@ import { json, admin } from '../../lib/carte.js';
 // Envoi groupé d'une annonce aux membres via les « Broadcasts » Resend (offre gratuite : jusqu'à 1 000 contacts,
 // sans compter dans le quota de 100 mails/jour des cartes). Réservé aux administrateurs connectés.
 // Les adresses viennent de l'admin (navigateur de l'administrateur) ; rien n'est stocké ici.
+// Clé : RESEND_BROADCAST_KEY (clé Resend « Full access » ; RESEND_API_KEY ne sert qu'à envoyer des mails).
 // Corps JSON, une action par appel (Cloudflare limite le nombre de requêtes sortantes par appel) :
 //   { action: 'segment', nom }                        → crée un segment, renvoie { id }
 //   { action: 'contacts', segment, emails: [...] }    → ajoute 40 adresses au plus au segment
@@ -15,7 +16,7 @@ const pause = ms => new Promise(r => setTimeout(r, ms));
 async function rs(env, path, method = 'GET', body) {
   const r = await fetch(API + path, {
     method,
-    headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
+    headers: { authorization: 'Bearer ' + (env.RESEND_BROADCAST_KEY || env.RESEND_API_KEY), 'content-type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
   });
   const d = await r.json().catch(() => ({}));
@@ -24,7 +25,7 @@ async function rs(env, path, method = 'GET', body) {
 
 export async function onRequestPost({ request, env }) {
   if (!(await admin(request))) return json({ error: 'réservé aux administrateurs' }, 401);
-  if (!env.RESEND_API_KEY) return json({ error: 'clé RESEND_API_KEY absente' }, 503);
+  if (!env.RESEND_BROADCAST_KEY) return json({ error: 'Clé RESEND_BROADCAST_KEY absente : créer dans Resend une clé « Full access » et la poser dans Cloudflare.' }, 503);
   const q = await request.json().catch(() => ({}));
 
   if (q.action === 'segment') {
