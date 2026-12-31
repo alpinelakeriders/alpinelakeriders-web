@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env }) {
 
   if (q.action === 'segment') {
     const r = await rs(env, '/segments', 'POST', { name: String(q.nom || 'Annonce').slice(0, 80) });
-    return r.ok ? json({ id: r.d.id }) : json({ error: r.d.message || ('Resend ' + r.status) }, 502);
+    return r.ok ? json({ id: r.d.id }) : json({ error: r.d.message || ('Resend ' + r.status), status: r.status }, 424);
   }
 
   if (q.action === 'contacts') {
@@ -58,14 +58,14 @@ export async function onRequestPost({ request, env }) {
       subject: String(q.sujet), html: String(q.html), text: q.texte ? String(q.texte) : undefined,
       send: true, scheduled_at: quand.toISOString(),
     });
-    return r.ok ? json({ id: r.d.id, quand: quand.toISOString() }) : json({ error: r.d.message || ('Resend ' + r.status) }, 502);
+    return r.ok ? json({ id: r.d.id, quand: quand.toISOString() }) : json({ error: r.d.message || ('Resend ' + r.status), status: r.status }, 424);
   }
 
   if (q.action === 'annuler' || q.action === 'etat') {
     const id = String(q.id || '').replace(/[^\w-]/g, '');
     if (!id) return json({ error: 'id manquant' }, 400);
     const r = await rs(env, '/broadcasts/' + id, q.action === 'annuler' ? 'DELETE' : 'GET');
-    return r.ok ? json(q.action === 'etat' ? { status: r.d.status, scheduled_at: r.d.scheduled_at, sent_at: r.d.sent_at } : { annule: true }) : json({ error: r.d.message || ('Resend ' + r.status) }, 502);
+    return r.ok ? json(q.action === 'etat' ? { status: r.d.status, scheduled_at: r.d.scheduled_at, sent_at: r.d.sent_at } : { annule: true }) : json({ error: r.d.message || ('Resend ' + r.status), status: r.status }, 424);
   }
 
   return json({ error: 'action inconnue' }, 400);
