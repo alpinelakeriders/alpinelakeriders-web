@@ -119,6 +119,9 @@
   fetch('/api/carte/verif?t='+encodeURIComponent(t)).then(r=>r.json()).then(d=>{
     if(!d.ok){etat(false,d.error==='service'?'Vérification indisponible pour l\'instant, réessaie plus tard.':'Carte non reconnue : ce lien n\'est pas une carte Alpine Lake Riders.');$('sub').hidden=true;return}
     paint(d.theme);show(d.carte,d.valide,d.apple,d.google,false);
+    // Lien « Ajouter » du mail : on ouvre la carte depuis cette page, pour qu'elle reste affichée derrière (pas de page blanche)
+    const w=q.get('w');if(d.valide&&w==='apple'&&d.apple)setTimeout(()=>{location.href=$('b-apple').href},400);
+    if(d.valide&&w==='google'&&d.google)setTimeout(()=>{location.href=$('b-google').href},400);
   }).catch(()=>etat(false,'Pas de connexion : réessaie dans un instant.'));
 })();
 </script>
