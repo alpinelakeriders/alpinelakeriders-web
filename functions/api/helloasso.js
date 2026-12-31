@@ -8,7 +8,12 @@
 // Variables Cloudflare Pages nécessaires (Settings › Variables and Secrets, type Secret) :
 //   HELLOASSO_WEBHOOK_KEY : un mot de passe long au choix, recopié à la fin de l'URL de notification
 //   SUPABASE_SERVICE_KEY  : clé secrète Supabase : « sb_secret_… » (Project Settings › API Keys) ou ancienne « service_role », jamais dans le code
+// Carte d'adhérent : envoyée automatiquement par e-mail à chaque nouvelle adhésion (si RESEND_API_KEY et CARTE_SECRET
+// sont réglés ; CARTE_AUTO=0 pour couper). Numéro = le plus grand numero2027 existant + 1 ; jamais envoyée deux fois
+// (carteEnvoyee sur la fiche, ou sur une fiche du même nom + prénom).
 // Sécurité : clé dans l'URL + adresse IP officielle des notifications HelloAsso (51.138.206.200).
+import { clean, signToken } from '../../lib/carte.js';
+import { mailReady, envoyerMail } from '../../lib/carte-mail.js';
 const SB = 'https://lhnwxbgaemphzmceieht.supabase.co';
 const HA_IP = '51.138.206.200';
 
@@ -66,21 +71,61 @@ export async function onRequestPost({ request, env }) {
   const fiches = fichesAdhesion(body);
   if (!fiches.length) return ok('ignoré');
 
-  const rows = fiches.map(f => ({ collection: 'adhesions', id: f.id, data: f.data, updated_at: new Date().toISOString() }));
+  const H = sbHeaders(env);
+  // Fiches existantes : numéros déjà attribués, cartes déjà envoyées (HelloAsso peut renvoyer la même notification)
+  let docs = [];
+  try {
+    const q = await fetch(SB + '/rest/v1/docs?select=collection,id,data&collection=in.(adhesions,inscriptions,membres)', { headers: H });
+    if (q.ok) docs = await q.json();
+  } catch (e) {}
+  const prev = id => (docs.find(d => d.collection === 'adhesions' && d.id === id) || {}).data || {};
+  const rows = fiches.map(f => {
+    const p = prev(f.id), keep = {};
+    if (p.numero2027) keep.numero2027 = p.numero2027;
+    if (p.carteEnvoyee) keep.carteEnvoyee = p.carteEnvoyee;
+    return { collection: 'adhesions', id: f.id, data: Object.assign({}, f.data, keep), updated_at: new Date().toISOString() };
+  });
   const r = await fetch(SB + '/rest/v1/docs?on_conflict=collection,id', {
     method: 'POST',
-    headers: {
-      apikey: env.SUPABASE_SERVICE_KEY,
-      // Ancienne clé service_role (JWT « eyJ… ») : aussi en Bearer. Nouvelle clé secrète « sb_secret_… » : apikey seul suffit.
-      ...(env.SUPABASE_SERVICE_KEY.startsWith('eyJ') ? { authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY } : {}),
-      'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal',
-    },
+    headers: { ...H, 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify(rows),
   });
   // Erreur côté base : HelloAsso réessaiera plus tard
   if (!r.ok) return no(502, 'enregistrement impossible (' + r.status + ')');
-  return ok(fiches.length + ' adhésion(s) enregistrée(s)');
+
+  let envoyees = 0;
+  if (env.CARTE_AUTO !== '0' && mailReady(env) && env.CARTE_SECRET) {
+    let max = Math.max(0, ...docs.map(d => Number((d.data || {}).numero2027) || 0));
+    for (const row of rows) {
+      const d = row.data;
+      if (!d.email || d.carteEnvoyee) continue;
+      const memes = docs.filter(x => x.collection !== 'adhesions' && cle((x.data || {}).nom, (x.data || {}).prenom) === cle(d.nom, d.prenom)).map(x => x.data || {});
+      if (memes.some(x => x.carteEnvoyee)) continue;
+      const no = Number(d.numero2027) || Number((memes.find(x => Number(x.numero2027)) || {}).numero2027) || ++max;
+      try {
+        const c = clean({ p: cap(d.prenom), n: cap(d.nom), no, f: d.formule, s: 2027 });
+        await envoyerMail(env, d.email, c, await signToken(env, c));
+        envoyees++;
+        await fetch(SB + '/rest/v1/docs?collection=eq.adhesions&id=eq.' + encodeURIComponent(row.id), {
+          method: 'PATCH', headers: { ...H, 'content-type': 'application/json', prefer: 'return=minimal' },
+          body: JSON.stringify({ data: Object.assign({}, d, { numero2027: no, carteEnvoyee: new Date().toISOString() }), updated_at: new Date().toISOString() }),
+        });
+      } catch (e) { /* l'adhésion est enregistrée ; la carte pourra être envoyée depuis l'admin */ }
+    }
+  }
+  return ok(fiches.length + ' adhésion(s) enregistrée(s)' + (envoyees ? ', ' + envoyees + ' carte(s) envoyée(s)' : ''));
 }
+
+function sbHeaders(env) {
+  return {
+    apikey: env.SUPABASE_SERVICE_KEY,
+    // Ancienne clé service_role (JWT « eyJ… ») : aussi en Bearer. Nouvelle clé secrète « sb_secret_… » : apikey seul suffit.
+    ...(env.SUPABASE_SERVICE_KEY.startsWith('eyJ') ? { authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY } : {}),
+  };
+}
+const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+const cle = (nom, prenom) => norm(nom) + '|' + norm(prenom);
+const cap = t => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 
 export function onRequestGet() {
   return new Response('Liaison HelloAsso active : HelloAsso envoie ici ses notifications.', { headers: { 'content-type': 'text/plain; charset=utf-8' } });
